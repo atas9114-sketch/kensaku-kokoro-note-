@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2B7FB8">
+<title>こころのnote @精神保健福祉士の福祉リサーチ</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E🐬%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden; }
+  body {
+    font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #D5EBF8 0%, #A8D0E8 100%);
+  }
+  #root { min-height: 100vh; }
+  /* ローディング表示 */
+  #loading-fallback {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+    background: radial-gradient(ellipse at top, #D5EBF8 0%, #A8D0E8 100%);
+    z-index: 1;
+  }
+  #loading-fallback .spinner {
+    width: 50px; height: 50px;
+    border: 4px solid rgba(43,127,184,0.2);
+    border-top-color: #2B7FB8;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  #loading-fallback p { color: #1A5A88; font-size: 14px; margin: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* スマホ最適化 */
+  @media (max-width: 420px) {
+    body > #root > div > div {
+      width: 100% !important;
+      border-radius: 0 !important;
+      min-height: 100vh !important;
+      box-shadow: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="loading-fallback">
+    <div class="spinner"></div>
+    <p>こころのnote を読み込み中…</p>
+  </div>
+</div>
+
+<!-- React 18 + ReactDOM (UMD) -->
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+
+<!-- lucide-react は使えないので、SVGアイコンを独自に提供 -->
+<script>
+// lucide-react のアイコンを最小実装で代替
+window.LucideIcons = {};
+const ICON_PATHS = {
+  ChevronLeft: '<polyline points="15 18 9 12 15 6"></polyline>',
+  ChevronDown: '<polyline points="6 9 12 15 18 9"></polyline>',
+  ChevronRight: '<polyline points="9 18 15 12 9 6"></polyline>',
+  MapPin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle>',
+  Calendar: '<rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path>',
+  Users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>',
+  DollarSign: '<line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>',
+  Stethoscope: '<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"></path><path d="M8 15a6 6 0 0 0 12 0v-3"></path><circle cx="20" cy="10" r="2"></circle>',
+  Bus: '<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"></path><circle cx="7" cy="18" r="2"></circle><path d="M9 18h5"></path><circle cx="16" cy="18" r="2"></circle>',
+  Sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path><path d="M5 3v4M19 17v4M3 5h4M17 19h4"></path>',
+  ExternalLink: '<path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>',
+  AlertTriangle: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4M12 17h.01"></path>',
+  ShieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path>',
+  MessageCircleQuestion: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path>',
+  HandHeart: '<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"></path><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"></path><path d="m2 15 6 6"></path><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.7 2.7 0 0 0 18.3 3c-.9 0-1.5.4-2.3 1.2-.8-.8-1.4-1.2-2.3-1.2A2.7 2.7 0 0 0 11 5.8c0 1.1.8 2 1.5 2.6L17 13Z"></path>',
+  Briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><rect width="20" height="14" x="2" y="6" rx="2"></rect>',
+  Home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>',
+  Search: '<circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>',
+  FileQuestion: '<path d="M12 17h.01"></path><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"></path><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline>',
+  Building2: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"></path>',
+  UserCog: '<circle cx="18" cy="15" r="3"></circle><circle cx="9" cy="7" r="4"></circle><path d="M10 15H6a4 4 0 0 0-4 4v2"></path><path d="m21.7 16.4-.9-.3M15.2 13.9l-.9-.3M16.6 18.7l.3-.9M13.8 11.8l.3-.9M21 14.7 20.7 14M14 17.6l-.6.4"></path>',
+  StickyNote: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5z"></path><path d="M15 3v6h6"></path>',
+  Plus: '<path d="M5 12h14M12 5v14"></path>',
+  Trash2: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line>',
+  Save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline>',
+  Scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path>',
+  Coins: '<circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"></path>',
+  Activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>',
+  Users2: '<path d="M14 19a6 6 0 0 0-12 0M22 19a6 6 0 0 0-6-6M8 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8M16 11a4 4 0 1 0 0-8"></path>',
+  Bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>',
+  BookmarkCheck: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path><polyline points="9 10 12 13 18 7"></polyline>',
+  Pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path>',
+  X: '<path d="M18 6 6 18M6 6l12 12"></path>',
+  Circle: '<circle cx="12" cy="12" r="10"></circle>',
+  CircleDot: '<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>',
+  CheckCircle2: '<circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path>',
+  XCircle: '<circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6M9 9l6 6"></path>',
+  Clock: '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
+  Copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>',
+  Bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>',
+  BellRing: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0M4 2C2.8 3.7 2 5.7 2 8M22 8c0-2.3-.8-4.3-2-6"></path>',
+  ClipboardList: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"></path>',
+  Phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>',
+  Heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>',
+  Utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>',
+  Brain: '<path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"></path>',
+  ShieldAlert: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4M12 16h.01"></path>',
+  Edit3: '<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>',
+  Lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6M10 22h4"></path>',
+  Download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>',
+  Share2: '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"></line><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"></line>',
+  CalendarPlus: '<path d="M8 2v4M16 2v4M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M3 10h18M16 19h6M19 16v6"></path>',
+  FileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line><line x1="10" x2="8" y1="9" y2="9"></line>'
+};
+
+function makeIcon(name) {
+  return function IconComponent(props) {
+    const { size = 24, color = "currentColor", strokeWidth = 2, fill = "none", style = {}, className = "", ...rest } = props || {};
+    return React.createElement('svg', {
+      xmlns: 'http://www.w3.org/2000/svg',
+      width: size, height: size,
+      viewBox: '0 0 24 24',
+      fill: fill, stroke: color,
+      strokeWidth: strokeWidth,
+      strokeLinecap: 'round', strokeLinejoin: 'round',
+      style, className, ...rest,
+      dangerouslySetInnerHTML: { __html: ICON_PATHS[name] || '' }
+    });
+  };
+}
+
+window.LucideIcons = {};
+Object.keys(ICON_PATHS).forEach(name => {
+  window.LucideIcons[name] = makeIcon(name);
+});
+</script>
+
+<!-- Babel for in-browser JSX transform (development) -->
+<script src="https://unpkg.com/@babel/standalone@7.24.4/babel.min.js"></script>
+
+<!-- アプリ本体 -->
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useRef } = React;
+
+// lucide-react のインポートをグローバルに置き換え
+const {
+  ChevronLeft, MapPin, Calendar, Users,
+  DollarSign, Stethoscope, Bus, Sparkles, ExternalLink,
+  AlertTriangle, ShieldCheck, MessageCircleQuestion,
+  HandHeart, Briefcase,
+  Search, FileQuestion, Building2, UserCog, StickyNote,
+  Plus, Trash2, Save, Scale, Coins, Activity, Users2,
+  Bookmark, BookmarkCheck, Pencil, X,
+  Circle, CircleDot, CheckCircle2, XCircle, Clock,
+  Copy, Bell, BellRing, ClipboardList,
+  ChevronDown, ChevronRight, Phone, Heart, Utensils,
+  Brain, ShieldAlert, Edit3, Lightbulb
+} = window.LucideIcons;
+const Home = window.LucideIcons.Home;
+
+// imports replaced - using globals from above
+const HomeIcon = Home;
+
+// ============================================================
+// イルカ画像(添付画像をBase64で埋め込み)
+// ============================================================
+const DOLPHIN_IMG = "data:image/png;base64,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";
+
+// ============================================================
+// デザイントークン
+// ============================================================
+const t = {
+  bgGrad: "linear-gradient(180deg, #EAF5FB 0%, #CFE4F2 100%)",
+  card: "#FFFFFF",
+  primary: "#2B7FB8", primaryDeep: "#1A5A88",
+  accent: "#8FCDE8", ice: "#C5E0EE",
+  ink: "#163D59", inkSoft: "#5A7A8F",
+  warn: "#D97706", ok: "#10B981",
+  blush: "#F5A9B8", blushDeep: "#E88DA0",
+  bookmark: "#E8A87C",
+  danger: "#DC2626",
+};
+
+const STATUSES = [
+  { id: "idea", label: "気になる", icon: Circle, color: "#A8B8C8" },
+  { id: "researching", label: "情報収集中", icon: CircleDot, color: "#7FC9E8" },
+  { id: "consulted", label: "窓口相談済", icon: CircleDot, color: "#F4C97E" },
+  { id: "applying", label: "申請中", icon: CircleDot, color: "#FCB98C" },
+  { id: "waiting", label: "結果待ち", icon: Clock, color: "#C8A8E0" },
+  { id: "received", label: "取得済み", icon: CheckCircle2, color: "#10B981" },
+  { id: "not_eligible", label: "対象外だった", icon: XCircle, color: "#A8A8A8" },
+];
+const getStatus = (id) => STATUSES.find(s => s.id === id) || STATUSES[0];
+
+// ============================================================
+// 日付ユーティリティ
+// ============================================================
+const fmtDate = (iso) => {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" });
+};
+const fmtDateLong = (iso) => {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString("ja-JP", {
+    year: "numeric", month: "long", day: "numeric", weekday: "short"
+  });
+};
+const fmtDateTime = (iso) => {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("ja-JP", {
+    month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+};
+const daysUntil = (iso) => {
+  if (!iso) return null;
+  const d = new Date(iso), n = new Date();
+  n.setHours(0,0,0,0); d.setHours(0,0,0,0);
+  return Math.round((d - n) / 86400000);
+};
+
+// ============================================================
+// 通知ヘルパー
+// ============================================================
+function requestNotificationPermission() {
+  if (!("Notification" in window)) return Promise.resolve("unsupported");
+  if (Notification.permission === "granted") return Promise.resolve("granted");
+  if (Notification.permission === "denied") return Promise.resolve("denied");
+  return Notification.requestPermission();
+}
+function showNotification(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    new Notification(title, { body, icon: DOLPHIN_IMG, tag: title });
+  } catch (e) {}
+}
+
+// ============================================================
+// 🐬 イルカ(添付画像)
+// ============================================================
+function Dolphin({ size = 72, float: floating = false, talk = false }) {
+  return (
+    <div aria-hidden="true" style={{
+      width: size, height: size, display: "inline-block", position: "relative",
+      animation: floating ? "dolphinFloat 3.5s ease-in-out infinite" : "none",
+      filter: "drop-shadow(0 4px 10px rgba(127,180,216,0.25))",
+    }}>
+      <img src={DOLPHIN_IMG} alt=""
+        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+      {talk && (
+        <svg viewBox="0 0 100 100" width="100%" height="100%"
+          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          <g fill="#FFD97A">
+            <path d="M 78 22 L 80 27 L 85 28 L 80 29 L 78 34 L 76 29 L 71 28 L 76 27 Z">
+              <animate attributeName="opacity" values="0.3;1;0.3" dur="1.8s" repeatCount="indefinite" />
+            </path>
+            <circle cx="84" cy="38" r="1.5">
+              <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite" />
+            </circle>
+          </g>
+        </svg>
+      )}
+      <style>{`
+        @keyframes dolphinFloat { 0%,100%{transform:translateY(0) rotate(-2deg);} 50%{transform:translateY(-8px) rotate(2deg);} }
+        @keyframes ctaPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.02);} }
+        @keyframes sparkle { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+        @keyframes bookmarkPop { 0%,100%{transform:scale(1);} 50%{transform:scale(1.3);} }
+        @keyframes slideIn { from{opacity:0;transform:translateY(-8px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+      `}</style>
+    </div>
+  );
+}
+
+function NoteIcon({ size = 22, color = "#2B7FB8" }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="6" fill={color} />
+      <path d="M 8 8 L 8 17 M 8 8 Q 12 8 14 10 Q 16 12 16 17"
+        stroke="#FFF" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Disclaimer() {
+  return (
+    <div role="note" style={{
+      display: "flex", alignItems: "center", gap: 8,
+      padding: "8px 12px", fontSize: 12, lineHeight: 1.4,
+      background: "#FDECEA", color: "#8B2A1F",
+      borderLeft: `4px solid ${t.warn}`,
+      borderRadius: 8, margin: "10px 0",
+    }}>
+      <AlertTriangle size={16} />
+      <span><strong>この結果は目安です。</strong>最終判断は自治体窓口で。</span>
+    </div>
+  );
+}
+
+// ============================================================
+// 共通コンポーネント(トップレベル定義)
+// ============================================================
+const INPUT_STYLE = {
+  width: "100%", padding: "10px 12px", fontSize: 14,
+  border: `1.5px solid ${t.ice}`, borderRadius: 10,
+  background: "#FFF", color: t.ink, outline: "none",
+  boxSizing: "border-box", fontFamily: "inherit",
+};
+const SMALL_INPUT = {
+  width: "100%", padding: "8px 10px", marginBottom: 8,
+  fontSize: 13, fontFamily: "inherit",
+  border: `1px solid ${t.ice}`, borderRadius: 8, outline: "none",
+  boxSizing: "border-box",
+};
+
+function ProfileField({ label, icon: Ic, required, children }) {
+  return (
+    <div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: t.primaryDeep, marginBottom: 4 }}>
+        {Ic && <Ic size={12} style={{ verticalAlign: "middle", marginRight: 4 }} />}
+        {label}{required && <span style={{ color: t.warn, marginLeft: 4 }}>*</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function ConsultField({ label, children }) {
+  return (
+    <>
+      <label style={{
+        fontSize: 11, fontWeight: 600, color: t.primaryDeep,
+        display: "block", marginBottom: 2
+      }}>{label}</label>
+      {children}
+    </>
+  );
+}
+
+function TabButton({ active, onClick, icon: Ic, label, count, color }) {
+  return (
+    <button onClick={onClick} aria-pressed={active}
+      style={{
+        flexShrink: 0, padding: "10px",
+        background: active ? color : "transparent",
+        color: active ? "#FFF" : t.inkSoft,
+        border: "none", borderRadius: 10, cursor: "pointer",
+        display: "flex", alignItems: "center", gap: 5,
+        fontSize: 12, fontWeight: 700,
+      }}>
+      <Ic size={14} />
+      <span>{label}</span>
+      {count !== undefined && count > 0 && (
+        <span style={{
+          background: active ? "rgba(255,255,255,0.25)" : t.ice,
+          color: active ? "#FFF" : t.primaryDeep,
+          fontSize: 10, padding: "1px 5px", borderRadius: 8,
+        }}>{count}</span>
+      )}
+    </button>
+  );
+}
+
+function MiniStat({ label, value, color }) {
+  return (
+    <div style={{
+      flex: 1, minWidth: 70, padding: "8px 10px",
+      background: color + "22", borderRadius: 8,
+      borderLeft: `3px solid ${color}`,
+    }}>
+      <div style={{ fontSize: 10, color: t.inkSoft, marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 18, fontWeight: 700, color: t.primaryDeep, lineHeight: 1 }}>
+        {value}<span style={{ fontSize: 11, color: t.inkSoft, fontWeight: 400 }}>件</span>
+      </div>
+    </div>
+  );
+}
+
+function FilterChip({ active, onClick, label, count, color }) {
+  return (
+    <button onClick={onClick}
+      style={{
+        flexShrink: 0, padding: "5px 10px",
+        background: active ? (color || t.primary) : "#FFF",
+        color: active ? "#FFF" : t.ink,
+        border: `1.5px solid ${active ? (color || t.primary) : t.ice}`,
+        borderRadius: 999, cursor: "pointer",
+        fontSize: 11, fontWeight: 600,
+        display: "flex", alignItems: "center", gap: 4,
+      }}>
+      {label}
+      <span style={{
+        background: active ? "rgba(255,255,255,0.3)" : t.ice,
+        padding: "0 5px", borderRadius: 8, fontSize: 10,
+      }}>{count}</span>
+    </button>
+  );
+}
+
+function Accordion({ title, children, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div style={{
+      background: "#FFF", border: `1px solid ${t.ice}`,
+      borderRadius: 12, marginBottom: 8, overflow: "hidden",
+    }}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open}
+        style={{
+          width: "100%", padding: "10px 12px",
+          background: open ? t.accent : "#FFF", border: "none",
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          cursor: "pointer", fontSize: 13, fontWeight: 600,
+          color: t.primaryDeep, textAlign: "left",
+        }}>
+        <span>{title}</span>
+        <span style={{ fontSize: 18, transform: open ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
+      </button>
+      {open && <div style={{ padding: 12, borderTop: `1px solid ${t.ice}` }}>{children}</div>}
+    </div>
+  );
+}
+
+// ============================================================
+// 確認ダイアログ(window.confirm の代替)
+// ============================================================
+function ConfirmDialog({ open, message, onConfirm, onCancel, danger = true }) {
+  if (!open) return null;
+  return (
+    <div
+      onClick={onCancel}
+      style={{
+        position: "fixed", inset: 0,
+        background: "rgba(0,0,0,0.5)",
+        zIndex: 9999,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        padding: 20,
+        animation: "fadeIn 0.2s ease",
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: "#FFF", borderRadius: 16,
+          padding: 20, maxWidth: 320, width: "100%",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.2)",
+        }}
+      >
+        <div style={{
+          fontSize: 14, color: t.ink, lineHeight: 1.6,
+          marginBottom: 16, whiteSpace: "pre-line",
+        }}>
+          {message}
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="button"
+            onClick={onCancel}
+            style={{
+              flex: 1, padding: 12,
+              background: "#FFF", color: t.inkSoft,
+              border: `1.5px solid ${t.ice}`, borderRadius: 10,
+              fontSize: 13, fontWeight: 600, cursor: "pointer",
+            }}
+          >
+            キャンセル
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            style={{
+              flex: 1, padding: 12,
+              background: danger ? t.danger : t.primary,
+              color: "#FFF", border: "none", borderRadius: 10,
+              fontSize: 13, fontWeight: 700, cursor: "pointer",
+            }}
+          >
+            削除する
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 電話番号カード(タップで電話、コピーボタンで番号コピー)
+// ============================================================
+function PhoneCard({ phone, label = "すぐにかける" }) {
+  const [copied, setCopied] = useState(false);
+  const copyNumber = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(phone);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // フォールバック
+      const ta = document.createElement("textarea");
+      ta.value = phone;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {}
+      document.body.removeChild(ta);
+    }
+  };
+  return (
+    <div style={{
+      display: "flex", alignItems: "stretch", gap: 0,
+      marginBottom: 12,
+      borderRadius: 12, overflow: "hidden",
+      boxShadow: "0 4px 10px rgba(220,38,38,0.2)",
+    }}>
+      {/* タップで電話 */}
+      <a href={`tel:${phone}`}
+        style={{
+          flex: 1, padding: 14,
+          background: t.danger, color: "#FFF",
+          textDecoration: "none",
+          fontWeight: 700, fontSize: 14,
+          display: "flex", alignItems: "center", gap: 10,
+        }}>
+        <Phone size={20} />
+        <div>
+          <div style={{ fontSize: 11, opacity: 0.9 }}>{label}</div>
+          <div style={{ fontSize: 16 }}>{phone}</div>
+        </div>
+      </a>
+      {/* コピーボタン */}
+      <button
+        type="button"
+        onClick={copyNumber}
+        aria-label="電話番号をコピー"
+        style={{
+          width: 64,
+          background: copied ? t.ok : "#B91C1C",
+          color: "#FFF", border: "none",
+          cursor: "pointer",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          flexDirection: "column", gap: 2,
+          fontSize: 10, fontWeight: 700,
+          transition: "background 0.2s",
+        }}>
+        {copied ? <CheckCircle2 size={18} /> : <Copy size={18} />}
+        <span>{copied ? "コピー済" : "コピー"}</span>
+      </button>
+    </div>
+  );
+}
+
+function StatusSelector({ current, onChange }) {
+  const [open, setOpen] = useState(false);
+  const cs = getStatus(current);
+  const CI = cs.icon;
+  return (
+    <div>
+      <button onClick={() => setOpen(!open)} aria-expanded={open}
+        style={{
+          width: "100%", padding: "8px 10px",
+          background: cs.color + "22",
+          border: `1.5px solid ${cs.color}`,
+          borderRadius: 10, cursor: "pointer",
+          display: "flex", alignItems: "center", gap: 8,
+          fontSize: 12, fontWeight: 700, color: t.primaryDeep,
+        }}>
+        <CI size={16} color={cs.color} />
+        <span>進捗: {cs.label}</span>
+        {open ? <ChevronDown size={14} style={{ marginLeft: "auto" }} /> : <ChevronRight size={14} style={{ marginLeft: "auto" }} />}
+      </button>
+      {open && (
+        <div style={{
+          marginTop: 6, padding: 4, background: "#FFF",
+          border: `1px solid ${t.ice}`, borderRadius: 10,
+        }}>
+          {STATUSES.map(s => {
+            const SI = s.icon;
+            const isCur = s.id === current;
+            return (
+              <button key={s.id} onClick={() => { onChange(s.id); setOpen(false); }}
+                style={{
+                  width: "100%", padding: "6px 8px",
+                  background: isCur ? s.color + "22" : "transparent",
+                  border: "none", borderRadius: 6,
+                  cursor: "pointer", textAlign: "left",
+                  display: "flex", alignItems: "center", gap: 8,
+                  fontSize: 12, fontWeight: isCur ? 700 : 500, color: t.ink,
+                }}>
+                <SI size={14} color={s.color} />
+                <span>{s.label}</span>
+                {isCur && <CheckCircle2 size={12} color={s.color} style={{ marginLeft: "auto" }} />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ResultCard({ item, bookmarked, onOpen }) {
+  const sc = {
+    "国": { bg: "#E8F7F0", fg: "#0A6B4E" },
+    "医療": { bg: "#FBE8F0", fg: "#8B2A5A" },
+    "社協": { bg: "#E6EFF5", fg: "#2A4A6B" },
+    "ハローワーク": { bg: "#FFEEDF", fg: "#8B4A1F" },
+    "自治体": { bg: "#FDF4E8", fg: "#8B5A1F" },
+    "都道府県": { bg: "#E8F0FA", fg: "#1A3D7A" },
+    "民間": { bg: "#F0E8F7", fg: "#5A2A8B" },
+  }[item.source] || { bg: "#F0F0F0", fg: "#4A4A4A" };
+  return (
+    <article onClick={onOpen} style={{
+      background: "#FFF",
+      border: `1px solid ${bookmarked ? t.bookmark : t.ice}`,
+      borderRadius: 14, padding: 11, marginBottom: 8,
+      boxShadow: "0 2px 6px rgba(43,127,184,0.05)",
+      cursor: "pointer", position: "relative",
+    }}>
+      {bookmarked && (
+        <div style={{ position: "absolute", top: 8, right: 8 }}>
+          <Bookmark size={14} color={t.bookmark} fill={t.bookmark} />
+        </div>
+      )}
+      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 4 }}>
+        <span style={{
+          fontSize: 10, padding: "2px 6px",
+          background: sc.bg, color: sc.fg,
+          borderRadius: 4, fontWeight: 600,
+        }}>{item.source}</span>
+      </div>
+      <h3 style={{ fontSize: 14, margin: "0 0 4px", color: t.primaryDeep, fontWeight: 700 }}>{item.title}</h3>
+      <p style={{ fontSize: 12, color: t.ink, margin: "0 0 8px", lineHeight: 1.4 }}>{item.summary}</p>
+      <div style={{ display: "flex", gap: 10, fontSize: 10, color: t.inkSoft, flexWrap: "wrap" }}>
+        <span>💰 {item.cost}</span><span>📍 {item.where}</span><span>⚙ 難易度 {item.difficulty}/10</span>
+      </div>
+    </article>
+  );
+}
+
+// ============================================================
+// 画面シェル
+// ============================================================
+function Screen({ title, subtitle, onBack, children, onOpenNote, onOpenMemo, onOpenProfile, bookmarkCount = 0, reminderCount = 0 }) {
+  return (
+    <div style={{
+      width: 380, minHeight: 760, background: t.card, borderRadius: 28,
+      boxShadow: "0 20px 40px rgba(43,127,184,0.16), 0 0 0 1px rgba(43,127,184,0.06)",
+      overflow: "hidden", display: "flex", flexDirection: "column",
+      fontFamily: "'Hiragino Maru Gothic ProN', 'Hiragino Sans', system-ui, sans-serif",
+      color: t.ink,
+    }}>
+      <header style={{
+        padding: "12px 14px",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        background: "linear-gradient(180deg, #FFFFFF 0%, #F3F9FD 100%)",
+        borderBottom: `1px solid ${t.ice}`,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
+          {onBack ? (
+            <button onClick={onBack} aria-label="戻る"
+              style={{ border: "none", background: "transparent", cursor: "pointer", padding: 2 }}>
+              <ChevronLeft size={22} color={t.primary} />
+            </button>
+          ) : (
+            onOpenNote && (
+              <button onClick={onOpenNote} aria-label="noteを開く"
+                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 2 }}>
+                <NoteIcon size={24} color={t.primary} />
+              </button>
+            )
+          )}
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{
+              fontSize: 14, fontWeight: 700, margin: 0, color: t.primaryDeep,
+              overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+            }}>{title}</h1>
+            {subtitle && <div style={{ fontSize: 10, color: t.inkSoft, marginTop: 1 }}>{subtitle}</div>}
+          </div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          {onOpenMemo && (
+            <button onClick={onOpenMemo} aria-label="しおり・記録"
+              style={{ border: "none", background: "transparent", cursor: "pointer", padding: 6, position: "relative" }}>
+              <StickyNote size={20} color={t.inkSoft} />
+              {(bookmarkCount > 0 || reminderCount > 0) && (
+                <span style={{
+                  position: "absolute", top: 2, right: 2,
+                  background: reminderCount > 0 ? t.warn : t.bookmark,
+                  color: "#FFF", fontSize: 9, fontWeight: 700,
+                  minWidth: 14, height: 14, borderRadius: 7,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  padding: "0 3px",
+                }}>{reminderCount > 0 ? "!" : (bookmarkCount > 99 ? "99+" : bookmarkCount)}</span>
+              )}
+            </button>
+          )}
+          {onOpenProfile && (
+            <button onClick={onOpenProfile} aria-label="プロフィール"
+              style={{ border: "none", background: "transparent", cursor: "pointer", padding: 6 }}>
+              <UserCog size={20} color={t.inkSoft} />
+            </button>
+          )}
+        </div>
+      </header>
+      <main style={{ flex: 1, padding: 16, overflowY: "auto", background: t.bgGrad }}>
+        {children}
+      </main>
+    </div>
+  );
+}
+
+// ============================================================
+// ホーム
+// ============================================================
+function Home({ onSearch, onOpenNote, onOpenMemo, onOpenProfile, bookmarkCount, reminderCount, upcomingReminders, recentConsultations, recentMemos }) {
+  return (
+    <Screen title="こころのnote" subtitle="@精神保健福祉士の福祉リサーチ"
+      onOpenNote={onOpenNote} onOpenMemo={onOpenMemo} onOpenProfile={onOpenProfile}
+      bookmarkCount={bookmarkCount} reminderCount={reminderCount}>
+      <div style={{ textAlign: "center", padding: "20px 0 10px" }}>
+        <Dolphin size={140} float />
+        <h2 style={{ fontSize: 16, fontWeight: 700, color: t.primaryDeep, margin: "12px 0 6px", lineHeight: 1.5 }}>
+          あなたが【今】使えるかもしれない<br/>
+          障害福祉サービスを<br/>一緒に探します
+        </h2>
+        <p style={{ fontSize: 12, color: t.inkSoft, margin: 0, lineHeight: 1.6 }}>
+          国・都道府県・市区町村の制度を<br/>やさしくご案内します
+        </p>
+      </div>
+
+      <button onClick={onSearch} aria-label="制度検索をはじめる"
+        style={{
+          width: "100%", marginTop: 18, marginBottom: 14, padding: "20px 18px",
+          background: `linear-gradient(135deg, ${t.primary} 0%, ${t.primaryDeep} 100%)`,
+          color: "#FFF", border: "none", borderRadius: 20, cursor: "pointer",
+          position: "relative", overflow: "hidden",
+          animation: "ctaPulse 2.8s ease-in-out infinite",
+          boxShadow: "0 8px 20px rgba(43,127,184,0.3)",
+          textAlign: "left",
+        }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{
+            width: 56, height: 56, borderRadius: 16,
+            background: "rgba(255,255,255,0.2)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+          }}>
+            <Search size={28} color="#FFF" strokeWidth={2.5} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>
+              制度を探してみる
+            </div>
+            <div style={{ fontSize: 12, opacity: 0.92, lineHeight: 1.4 }}>
+              困りごとから、あなたに合う<br/>社会資源をご案内します
+            </div>
+          </div>
+          <Sparkles size={24} color="#FFD97A" />
+        </div>
+      </button>
+
+      <p style={{ fontSize: 11, color: t.inkSoft, textAlign: "center", margin: "0 0 14px", lineHeight: 1.6 }}>
+        💡 プロフィールを事前に登録しておくと検索精度が上がります<br/>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 3, marginTop: 2 }}>
+          (右上の <UserCog size={12} style={{ verticalAlign: "middle" }} /> から登録できます)
+        </span>
+      </p>
+
+      {/* クイックアクセス: 入力済の項目を表示 */}
+      {(upcomingReminders.length > 0 || bookmarkCount > 0 || recentConsultations.length > 0 || recentMemos.length > 0) && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
+
+          {upcomingReminders.length > 0 && (
+            <button onClick={onOpenMemo}
+              style={{
+                width: "100%", padding: "12px 14px",
+                background: "#FFF4E8", border: `2px solid ${t.warn}`,
+                borderRadius: 14, cursor: "pointer",
+                display: "flex", alignItems: "center", gap: 10, textAlign: "left",
+              }}>
+              <BellRing size={20} color={t.warn} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#8B5A1F" }}>
+                  近日中の予定が {upcomingReminders.length}件 あります
+                </div>
+                <div style={{ fontSize: 10, color: "#8B5A1F" }}>
+                  {upcomingReminders[0].title} - {fmtDate(upcomingReminders[0].date)}
+                  {upcomingReminders.length > 1 && ` 他${upcomingReminders.length - 1}件`}
+                </div>
+              </div>
+            </button>
+          )}
+
+          {bookmarkCount > 0 && (
+            <button onClick={onOpenMemo}
+              style={{
+                width: "100%", padding: "12px 14px",
+                background: "#FFF", border: `1.5px solid ${t.bookmark}`,
+                borderRadius: 14, cursor: "pointer",
+                display: "flex", alignItems: "center", gap: 10, textAlign: "left",
+              }}>
+              <div style={{
+                width: 36, height: 36, borderRadius: 10, background: t.bookmark,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}>
+                <BookmarkCheck size={18} color="#FFF" />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: t.primaryDeep }}>
+                  しおりに {bookmarkCount}件 の制度があります
+                </div>
+                <div style={{ fontSize: 11, color: t.inkSoft }}>タップして進捗を管理する</div>
+              </div>
+              <ChevronLeft size={16} color={t.bookmark} style={{ transform: "rotate(180deg)" }} />
+            </button>
+          )}
+
+          {recentConsultations.length > 0 && (
+            <button onClick={onOpenMemo}
+              style={{
+                width: "100%", padding: "12px 14px",
+                background: "#FFF", border: `1.5px solid ${t.ok}`,
+                borderRadius: 14, cursor: "pointer",
+                display: "flex", alignItems: "center", gap: 10, textAlign: "left",
+              }}>
+              <div style={{
+                width: 36, height: 36, borderRadius: 10, background: t.ok,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}>
+                <ClipboardList size={18} color="#FFF" />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: t.primaryDeep }}>
+                  相談記録が {recentConsultations.length}件 あります
+                </div>
+                <div style={{ fontSize: 11, color: t.inkSoft }}>
+                  最新: {recentConsultations[0].place || "(場所未記入)"} - {fmtDate(recentConsultations[0].date)}
+                </div>
+              </div>
+              <ChevronLeft size={16} color={t.ok} style={{ transform: "rotate(180deg)" }} />
+            </button>
+          )}
+
+          {recentMemos.length > 0 && (
+            <button onClick={onOpenMemo}
+              style={{
+                width: "100%", padding: "12px 14px",
+                background: "#FFF", border: `1.5px solid ${t.primary}`,
+                borderRadius: 14, cursor: "pointer",
+                display: "flex", alignItems: "center", gap: 10, textAlign: "left",
+              }}>
+              <div style={{
+                width: 36, height: 36, borderRadius: 10, background: t.primary,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}>
+                <StickyNote size={18} color="#FFF" />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: t.primaryDeep }}>
+                  メモが {recentMemos.length}件 あります
+                </div>
+                <div style={{ fontSize: 11, color: t.inkSoft, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {recentMemos[0].text.substring(0, 30)}{recentMemos[0].text.length > 30 ? "..." : ""}
+                </div>
+              </div>
+              <ChevronLeft size={16} color={t.primary} style={{ transform: "rotate(180deg)" }} />
+            </button>
+          )}
+
+        </div>
+      )}
+
+      <Disclaimer />
+    </Screen>
+  );
+}
+
+// ============================================================
+// 困りごと(児童福祉削除、DV/食料/発達/自殺関連を追加)
+// ============================================================
+const CONCERNS = [
+  { id: "money", icon: DollarSign, color: "#F4C97E", label: "生活費が足りない", sub: "家賃・食費・光熱費が不安" },
+  { id: "medical", icon: Stethoscope, color: "#E89B9B", label: "医療費が高くて通えない", sub: "通院・薬代の負担が重い" },
+  { id: "mental", icon: HandHeart, color: "#C8A8E0", label: "こころの不調がつづく", sub: "うつ・不安・睡眠について" },
+  { id: "money_manage", icon: Coins, color: "#9FBFD9", label: "お金の管理が不安", sub: "通帳・後見の扱いが心配" },
+  { id: "daily", icon: HomeIcon, color: "#A8D8A8", label: "日常生活に支援が必要", sub: "入浴・食事・外出の手伝い" },
+  { id: "work", icon: Briefcase, color: "#7FC9E8", label: "仕事ができない・さがしたい", sub: "休職・復職・障害者雇用" },
+  { id: "transport", icon: Bus, color: "#A8D8A8", label: "外出・移動がむずかしい", sub: "通院や買い物の足" },
+  { id: "housing", icon: Building2, color: t.ice, label: "住まいが不安定", sub: "家を失いそう・GH探し中" },
+  { id: "daytime", icon: Users2, color: "#BFE0D4", label: "日中の居場所がない", sub: "話し相手・活動の場がほしい" },
+  { id: "legal", icon: Scale, color: "#D4BFA8", label: "法律トラブルで困っている", sub: "契約・借金・権利のこと" },
+  { id: "food", icon: Utensils, color: "#FCB98C", label: "今日食べるものがない", sub: "食料支援・地域食堂が必要" },
+  { id: "violence", icon: ShieldAlert, color: "#E89B9B", label: "DV・暴力で困っている", sub: "配偶者・家族からの暴力" },
+  { id: "developmental", icon: Brain, color: "#C8A8E0", label: "発達障害について相談したい", sub: "診断・特性・支援の情報" },
+  { id: "crisis", icon: Heart, color: "#DC2626", label: "死にたい気持ちがつらい", sub: "今すぐ話を聴いてほしい" },
+  { id: "unknown", icon: FileQuestion, color: "#D8C5E8", label: "何が困っているかまとまらない", sub: "まず相談できる窓口を" },
+];
+
+function Concern({ selected, setSelected, onProceed, onBack, onOpenMemo, onOpenProfile, bookmarkCount, reminderCount }) {
+  const toggle = (id) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
+  return (
+    <Screen title="困っていることは?" onBack={onBack}
+      onOpenMemo={onOpenMemo} onOpenProfile={onOpenProfile}
+      bookmarkCount={bookmarkCount} reminderCount={reminderCount}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+        <Dolphin size={54} talk />
+        <p style={{ fontSize: 13, color: t.ink, margin: 0, lineHeight: 1.5 }}>
+          当てはまるものを<strong>いくつでも</strong>選んでください
+        </p>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {CONCERNS.map(c => {
+          const Icon = c.icon;
+          const on = selected.includes(c.id);
+          return (
+            <button key={c.id} onClick={() => toggle(c.id)} aria-pressed={on}
+              style={{
+                display: "flex", alignItems: "center", gap: 12, padding: 11, width: "100%",
+                background: on ? "#EAF5FB" : "#FFF",
+                border: `2px solid ${on ? t.primary : t.ice}`,
+                borderRadius: 12, cursor: "pointer", textAlign: "left",
+              }}>
+              <div style={{
+                width: 38, height: 38, borderRadius: 10, background: c.color,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}>
+                <Icon size={19} color="#FFF" />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: t.primaryDeep }}>{c.label}</div>
+                <div style={{ fontSize: 11, color: t.inkSoft }}>{c.sub}</div>
+              </div>
+              <div style={{
+                width: 20, height: 20, borderRadius: "50%",
+                border: `2px solid ${on ? t.primary : t.ice}`,
+                background: on ? t.primary : "transparent",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: 11, color: "#FFF", fontWeight: 700,
+              }}>{on && "✓"}</div>
+            </button>
+          );
+        })}
+      </div>
+      <button onClick={onProceed} disabled={selected.length === 0}
+        style={{
+          marginTop: 16, width: "100%", padding: 14,
+          background: selected.length === 0 ? "#C9D6E0" : `linear-gradient(135deg, ${t.primary}, ${t.primaryDeep})`,
+          color: "#FFF", fontWeight: 700, fontSize: 15,
+          border: "none", borderRadius: 14,
+          cursor: selected.length === 0 ? "not-allowed" : "pointer",
+          display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+        }}>
+        <Sparkles size={18} />
+        {selected.length === 0 ? "困りごとを選んでください" : `${selected.length}件で検索する`}
+      </button>
+    </Screen>
+  );
+}
+
+// ============================================================
+// プロフィール
+// ============================================================
+function Profile({ profile, setProfile, onBack, onSave, onOpenMemo, bookmarkCount, reminderCount }) {
+  const u = (k, v) => setProfile(p => ({ ...p, [k]: v }));
+  const age = (() => {
+    if (!profile.dob) return null;
+    const [y, m, d] = profile.dob.split("-").map(Number);
+    if (!y) return null;
+    const n = new Date();
+    let a = n.getFullYear() - y;
+    if (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d)) a--;
+    return a;
+  })();
+  return (
+    <Screen title="プロフィール設定" onBack={onBack} onOpenMemo={onOpenMemo}
+      bookmarkCount={bookmarkCount} reminderCount={reminderCount}>
+      <div style={{
+        display: "flex", alignItems: "center", gap: 8, padding: 10,
+        background: "#E8F7F0", borderRadius: 10, marginBottom: 14,
+        fontSize: 12, color: "#0A6B4E",
+      }}>
+        <ShieldCheck size={15} />
+        <span>このデバイスのみで処理。いつでも編集できます</span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <ProfileField label="郵便番号" icon={MapPin} required>
+          <input type="text" inputMode="numeric" maxLength={8} placeholder="例: 100-0001"
+            value={profile.zip || ""} onChange={e => u("zip", e.target.value)} style={INPUT_STYLE} />
+        </ProfileField>
+        <ProfileField label="生年月日" icon={Calendar}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <input type="date" value={profile.dob || ""} onChange={e => u("dob", e.target.value)}
+              style={{ ...INPUT_STYLE, flex: 1 }} />
+            <span style={{ fontSize: 13, color: t.inkSoft }}>
+              {age !== null ? `${age}歳` : "—"}
+            </span>
+          </div>
+        </ProfileField>
+        <ProfileField label="世帯構成" icon={Users}>
+          <select value={profile.household || ""} onChange={e => u("household", e.target.value)} style={INPUT_STYLE}>
+            <option value="">選択してください</option>
+            <option value="single">単身</option>
+            <option value="couple">夫婦のみ</option>
+            <option value="single_parent">ひとり親世帯</option>
+            <option value="with_parents">親と同居</option>
+          </select>
+        </ProfileField>
+        <ProfileField label="住民税">
+          <select value={profile.tax || ""} onChange={e => u("tax", e.target.value)} style={INPUT_STYLE}>
+            <option value="">選択してください</option>
+            <option value="exempt">非課税世帯</option>
+            <option value="taxed">課税世帯</option>
+            <option value="welfare">生活保護受給中</option>
+            <option value="unknown">わからない</option>
+          </select>
+        </ProfileField>
+        <ProfileField label="障害者手帳">
+          <div style={{ display: "flex", gap: 8 }}>
+            <select value={profile.handbookType || ""} onChange={e => u("handbookType", e.target.value)}
+              style={{ ...INPUT_STYLE, flex: 2 }}>
+              <option value="">種類</option>
+              <option value="physical">身体</option>
+              <option value="intellectual">療育</option>
+              <option value="mental">精神</option>
+              <option value="none">なし</option>
+            </select>
+            <select value={profile.handbookGrade || ""} onChange={e => u("handbookGrade", e.target.value)}
+              style={{ ...INPUT_STYLE, flex: 1 }}
+              disabled={!profile.handbookType || profile.handbookType === "none"}>
+              <option value="">等級</option>
+              {[1,2,3,4,5,6].map(g => <option key={g} value={g}>{g}級</option>)}
+            </select>
+          </div>
+        </ProfileField>
+        <ProfileField label="障害支援区分" icon={Activity}>
+          <select value={profile.supportLevel || ""} onChange={e => u("supportLevel", e.target.value)} style={INPUT_STYLE}>
+            <option value="">選択してください</option>
+            <option value="none">未認定・なし</option>
+            <option value="non">非該当</option>
+            {[1,2,3,4,5,6].map(n => <option key={n} value={String(n)}>区分{n}</option>)}
+          </select>
+        </ProfileField>
+        <ProfileField label="就労状況" icon={Briefcase}>
+          <select value={profile.work || ""} onChange={e => u("work", e.target.value)} style={INPUT_STYLE}>
+            <option value="">選択してください</option>
+            <option value="employed">一般就労中</option>
+            <option value="employed_disability">障害者雇用枠で就労中</option>
+            <option value="on_leave">休職中</option>
+            <option value="seeking">求職中</option>
+            <option value="welfare_employed">就労継続支援(A/B型)利用中</option>
+            <option value="moving">就労移行支援利用中</option>
+            <option value="unable">就労困難</option>
+          </select>
+        </ProfileField>
+        <ProfileField label="雇用保険" icon={ShieldCheck}>
+          <select value={profile.insurance || ""} onChange={e => u("insurance", e.target.value)} style={INPUT_STYLE}>
+            <option value="">選択してください</option>
+            <option value="enrolled">加入中</option>
+            <option value="receiving">失業給付受給中</option>
+            <option value="none">未加入・なし</option>
+            <option value="unknown">わからない</option>
+          </select>
+        </ProfileField>
+        <ProfileField label="難病・指定難病" icon={Stethoscope}>
+          <input type="text" placeholder="疾患名(任意)"
+            value={profile.disease || ""} onChange={e => u("disease", e.target.value)} style={INPUT_STYLE} />
+        </ProfileField>
+        <button onClick={onSave} disabled={!profile.zip}
+          style={{
+            marginTop: 8, padding: 14,
+            background: !profile.zip ? "#C9D6E0" : `linear-gradient(135deg, ${t.primary}, ${t.primaryDeep})`,
+            color: "#FFF", fontWeight: 700, fontSize: 15,
+            border: "none", borderRadius: 14,
+            cursor: profile.zip ? "pointer" : "not-allowed",
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+          }}>
+          <Save size={16} /> 保存して戻る
+        </button>
+      </div>
+    </Screen>
+  );
+}
+
+// ============================================================
+// メモ・しおり・記録 タブ統合画面
+// ============================================================
+function MemoTabs({ memos, setMemos, bookmarks, setBookmarks, consultations, setConsultations, reminders, setReminders, profile, onBack, onOpenProfile, onOpenDetail }) {
+  const [tab, setTab] = useState("bookmarks");
+  return (
+    <Screen title="しおり・記録" subtitle="あなたの制度ポートフォリオ"
+      onBack={onBack} onOpenProfile={onOpenProfile}>
+      <div style={{
+        display: "flex", gap: 4, background: "#FFF",
+        borderRadius: 12, padding: 4, border: `1px solid ${t.ice}`,
+        marginBottom: 14, overflowX: "auto",
+      }}>
+        <TabButton active={tab === "bookmarks"} onClick={() => setTab("bookmarks")}
+          icon={Bookmark} label="しおり" count={bookmarks.length} color={t.bookmark} />
+        <TabButton active={tab === "reminders"} onClick={() => setTab("reminders")}
+          icon={Bell} label="予定" count={reminders.length} color={t.warn} />
+        <TabButton active={tab === "consultations"} onClick={() => setTab("consultations")}
+          icon={ClipboardList} label="記録" count={consultations.length} color="#10B981" />
+        <TabButton active={tab === "memos"} onClick={() => setTab("memos")}
+          icon={StickyNote} label="メモ" count={memos.length} color={t.primary} />
+        <TabButton active={tab === "export"} onClick={() => setTab("export")}
+          icon={Copy} label="出力" color="#6A7A8C" />
+      </div>
+      {tab === "bookmarks" && <Bookmarks bookmarks={bookmarks} setBookmarks={setBookmarks}
+        reminders={reminders} setReminders={setReminders} onOpenDetail={onOpenDetail} />}
+      {tab === "reminders" && <Reminders reminders={reminders} setReminders={setReminders} bookmarks={bookmarks} />}
+      {tab === "consultations" && <Consultations consultations={consultations} setConsultations={setConsultations} bookmarks={bookmarks} />}
+      {tab === "memos" && <Memos memos={memos} setMemos={setMemos} />}
+      {tab === "export" && <Exports bookmarks={bookmarks} memos={memos}
+        consultations={consultations} reminders={reminders} profile={profile} />}
+    </Screen>
+  );
+}
+
+// ============================================================
+// しおりタブ(編集機能・ゴミ箱修正)
+// ============================================================
+function Bookmarks({ bookmarks, setBookmarks, reminders, setReminders, onOpenDetail }) {
+  const [editId, setEditId] = useState(null);
+  const [draft, setDraft] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [confirmId, setConfirmId] = useState(null);
+
+  const updateStatus = (id, sid) => {
+    setBookmarks(bs => bs.map(b => b.id === id ? {
+      ...b, status: sid,
+      statusHistory: [...(b.statusHistory || []), { status: sid, at: new Date().toISOString() }],
+    } : b));
+  };
+  const remove = (id) => {
+    setBookmarks(bs => bs.filter(b => b.id !== id));
+    setReminders(rs => rs.filter(r => r.bookmarkId !== id));
+    setConfirmId(null);
+  };
+  const saveNote = () => {
+    setBookmarks(bs => bs.map(b => b.id === editId ? { ...b, note: draft.trim() } : b));
+    setEditId(null); setDraft("");
+  };
+
+  const counts = STATUSES.reduce((a, s) => {
+    a[s.id] = bookmarks.filter(b => (b.status || "idea") === s.id).length;
+    return a;
+  }, {});
+  const filtered = filter === "all" ? bookmarks : bookmarks.filter(b => (b.status || "idea") === filter);
+  const received = counts.received || 0;
+  const active = (counts.applying || 0) + (counts.waiting || 0) + (counts.consulted || 0);
+
+  if (bookmarks.length === 0) {
+    return (
+      <div style={{ textAlign: "center", padding: "40px 16px", color: t.inkSoft, fontSize: 13 }}>
+        <Dolphin size={90} float />
+        <h3 style={{ fontSize: 14, color: t.primaryDeep, margin: "14px 0 6px", fontWeight: 700 }}>
+          しおりはまだ空っぽです
+        </h3>
+        <p style={{ margin: 0, lineHeight: 1.6 }}>
+          検索した制度の詳細画面から<br/>
+          <Bookmark size={12} style={{ verticalAlign: "middle", color: t.bookmark }} />
+          「しおりに追加」で保存できます
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div style={{
+        background: "#FFF", borderRadius: 12,
+        border: `1px solid ${t.ice}`, padding: 12, marginBottom: 12,
+      }}>
+        <div style={{ fontSize: 11, color: t.inkSoft, marginBottom: 8, fontWeight: 600 }}>
+          📊 あなたの進捗
+        </div>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <MiniStat label="気になる" value={(counts.idea || 0) + (counts.researching || 0)} color="#A8B8C8" />
+          <MiniStat label="進行中" value={active} color={t.warn} />
+          <MiniStat label="取得済" value={received} color={t.ok} />
+        </div>
+      </div>
+
+      <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 12 }}>
+        <FilterChip active={filter === "all"} onClick={() => setFilter("all")} label="すべて" count={bookmarks.length} />
+        {STATUSES.map(s => counts[s.id] > 0 && (
+          <FilterChip key={s.id} active={filter === s.id} onClick={() => setFilter(s.id)}
+            label={s.label} count={counts[s.id]} color={s.color} />
+        ))}
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {filtered.map(bm => {
+          const si = getStatus(bm.status || "idea");
+          const rel = reminders.filter(r => r.bookmarkId === bm.id);
+          return (
+            <article key={bm.id} style={{
+              background: "#FFF", border: `1px solid ${t.ice}`,
+              borderLeft: `4px solid ${si.color}`,
+              borderRadius: 12, padding: 12,
+              animation: "slideIn 0.3s ease-out",
+            }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 8 }}>
+                <Bookmark size={14} color={t.bookmark} fill={t.bookmark} style={{ marginTop: 3 }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <h3 style={{ fontSize: 14, fontWeight: 700, color: t.primaryDeep, margin: 0 }}>{bm.title}</h3>
+                  <div style={{ fontSize: 10, color: t.inkSoft, marginTop: 3, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <span style={{ padding: "1px 6px", borderRadius: 4, background: "#F0F8FC", color: t.primaryDeep, fontWeight: 600 }}>
+                      {bm.source}
+                    </span>
+                    <span>{fmtDate(bm.addedAt)} 追加</span>
+                  </div>
+                </div>
+                {/* ゴミ箱: ConfirmDialog方式 */}
+                <button
+                  type="button"
+                  onClick={() => setConfirmId(bm.id)}
+                  aria-label="このしおりを削除"
+                  style={{
+                    border: "none",
+                    background: "#FFEEEE",
+                    cursor: "pointer",
+                    padding: 8,
+                    borderRadius: 8,
+                    flexShrink: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}>
+                  <Trash2 size={16} color={t.danger} />
+                </button>
+              </div>
+
+              <StatusSelector current={bm.status || "idea"} onChange={(sid) => updateStatus(bm.id, sid)} />
+
+              {editId === bm.id ? (
+                <div style={{ marginTop: 10 }}>
+                  <textarea value={draft} onChange={e => setDraft(e.target.value)}
+                    placeholder="例: 来週、窓口に行って相談する" rows={2} autoFocus
+                    style={{
+                      width: "100%", padding: 10, fontSize: 13, fontFamily: "inherit",
+                      border: `1.5px solid ${t.bookmark}`, borderRadius: 8, outline: "none",
+                      boxSizing: "border-box", resize: "none",
+                      color: t.ink, background: "#FFF9F3",
+                    }} />
+                  <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                    <button onClick={saveNote}
+                      style={{
+                        flex: 1, padding: "6px 10px",
+                        background: t.bookmark, color: "#FFF",
+                        border: "none", borderRadius: 8,
+                        fontSize: 12, fontWeight: 600, cursor: "pointer",
+                      }}>保存</button>
+                    <button onClick={() => { setEditId(null); setDraft(""); }}
+                      style={{
+                        padding: "6px 12px", background: "transparent", color: t.inkSoft,
+                        border: `1px solid ${t.ice}`, borderRadius: 8,
+                        fontSize: 12, fontWeight: 600, cursor: "pointer",
+                      }}>キャンセル</button>
+                  </div>
+                </div>
+              ) : bm.note ? (
+                <div onClick={() => { setEditId(bm.id); setDraft(bm.note); }}
+                  style={{
+                    marginTop: 10, padding: "8px 10px",
+                    background: "#FFF9F3",
+                    border: `1px dashed ${t.bookmark}`,
+                    borderRadius: 8, cursor: "pointer",
+                    fontSize: 12, color: t.ink, lineHeight: 1.5, whiteSpace: "pre-wrap",
+                  }}>
+                  💭 {bm.note}
+                  <div style={{ fontSize: 10, color: t.inkSoft, marginTop: 4, textAlign: "right" }}>
+                    タップで編集
+                  </div>
+                </div>
+              ) : null}
+
+              {rel.length > 0 && (
+                <div style={{ marginTop: 10, fontSize: 11 }}>
+                  {rel.map(r => {
+                    const d = daysUntil(r.date);
+                    return (
+                      <div key={r.id} style={{
+                        display: "flex", alignItems: "center", gap: 6,
+                        padding: "4px 8px", marginTop: 4,
+                        background: d !== null && d <= 7 ? "#FFF4E8" : "#F0F8FC",
+                        borderRadius: 6,
+                        color: d !== null && d <= 7 ? "#8B5A1F" : t.primaryDeep,
+                      }}>
+                        <Bell size={11} />
+                        <span>{r.title}</span>
+                        <span style={{ marginLeft: "auto", fontWeight: 700 }}>
+                          {fmtDate(r.date)}
+                          {d !== null && d >= 0 && d <= 30 && ` (あと${d}日)`}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
+                {editId !== bm.id && !bm.note && (
+                  <button onClick={() => { setEditId(bm.id); setDraft(""); }}
+                    style={{
+                      padding: "6px 10px", background: "transparent", color: t.bookmark,
+                      border: `1px dashed ${t.bookmark}`, borderRadius: 8,
+                      fontSize: 11, fontWeight: 600, cursor: "pointer",
+                      display: "inline-flex", alignItems: "center", gap: 4,
+                    }}>
+                    <Pencil size={11} /> メモ追加
+                  </button>
+                )}
+                <button onClick={() => onOpenDetail(bm.item)}
+                  style={{
+                    padding: "6px 10px", background: t.accent, color: t.primaryDeep,
+                    border: "none", borderRadius: 8,
+                    fontSize: 11, fontWeight: 600, cursor: "pointer",
+                  }}>詳細を見る</button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <ConfirmDialog
+        open={confirmId !== null}
+        message={"このしおりを削除しますか?\n関連リマインダーも削除されます"}
+        onConfirm={() => remove(confirmId)}
+        onCancel={() => setConfirmId(null)}
+      />
+    </div>
+  );
+}
+
+// ============================================================
+// リマインダータブ(編集対応・ブラウザ通知・カレンダー削除)
+// ============================================================
+function Reminders({ reminders, setReminders, bookmarks }) {
+  const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
+  const [d, setD] = useState({ title: "", date: "", time: "09:00", bookmarkId: "", customRelated: "", notes: "" });
+  const [notifPerm, setNotifPerm] = useState(
+    typeof Notification !== "undefined" ? Notification.permission : "unsupported"
+  );
+
+  // 通知許可リクエスト
+  const requestPerm = async () => {
+    const result = await requestNotificationPermission();
+    setNotifPerm(result);
+  };
+
+  // 通知タイマー: 各リマインダーの予定時刻にsetTimeoutでスケジュール
+  useEffect(() => {
+    if (notifPerm !== "granted") return;
+    const timers = [];
+    const now = Date.now();
+    reminders.forEach(r => {
+      if (!r.date) return;
+      const time = r.time || "09:00";
+      const target = new Date(`${r.date}T${time}:00`).getTime();
+      const delay = target - now;
+      // 過去または24時間超先はスキップ(再描画毎にチェック)
+      if (delay > 0 && delay < 86400000) {
+        const timerId = setTimeout(() => {
+          showNotification(`🔔 ${r.title}`, r.notes || "予定の時刻です");
+        }, delay);
+        timers.push(timerId);
+      }
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [reminders, notifPerm]);
+
+  const reset = () => setD({ title: "", date: "", time: "09:00", bookmarkId: "", customRelated: "", notes: "" });
+
+  const startEdit = (r) => {
+    setEditingId(r.id);
+    setD({
+      title: r.title, date: r.date, time: r.time || "09:00",
+      bookmarkId: r.bookmarkId || "",
+      customRelated: r.customRelated || "",
+      notes: r.notes || "",
+    });
+    setAdding(false);
+  };
+
+  const save = () => {
+    if (!d.title.trim() || !d.date) return;
+    if (editingId) {
+      setReminders(rs => rs.map(r => r.id === editingId ? {
+        ...r,
+        title: d.title.trim(), date: d.date, time: d.time,
+        bookmarkId: d.bookmarkId || null,
+        customRelated: d.customRelated.trim() || null,
+        notes: d.notes.trim(),
+        updatedAt: new Date().toISOString(),
+      } : r));
+      setEditingId(null);
+    } else {
+      setReminders(rs => [{
+        id: Date.now(),
+        title: d.title.trim(), date: d.date, time: d.time,
+        bookmarkId: d.bookmarkId || null,
+        customRelated: d.customRelated.trim() || null,
+        notes: d.notes.trim(),
+        createdAt: new Date().toISOString(),
+      }, ...rs]);
+    }
+    reset(); setAdding(false);
+  };
+  const cancelEdit = () => { setAdding(false); setEditingId(null); reset(); };
+  const remove = (id) => {
+    setReminders(rs => rs.filter(r => r.id !== id));
+    setConfirmId(null);
+  };
+
+  const sorted = [...reminders].sort((a, b) =>
+    new Date(`${a.date}T${a.time || "09:00"}`) - new Date(`${b.date}T${b.time || "09:00"}`)
+  );
+
+  return (
+    <div>
+      <div style={{
+        padding: 10, background: "#FFF4E8", borderRadius: 10, marginBottom: 12,
+        fontSize: 11, color: "#8B5A1F", lineHeight: 1.5,
+      }}>
+        🔔 申請期限や更新日などを登録できます。<br/>
+        <strong>自立支援医療は1年ごと更新</strong>など、忘れやすい日を記録しましょう。
+      </div>
+
+      {/* 通知許可セクション */}
+      {notifPerm === "default" && (
+        <div style={{
+          padding: 10, background: "#F0F8FC", borderRadius: 10, marginBottom: 12,
+          border: `1.5px solid ${t.primary}`,
+        }}>
+          <div style={{ fontSize: 12, color: t.primaryDeep, marginBottom: 6, fontWeight: 600 }}>
+            📱 通知を有効にすると、予定の時刻にお知らせします
+          </div>
+          <button onClick={requestPerm}
+            style={{
+              padding: "8px 12px", background: t.primary, color: "#FFF",
+              border: "none", borderRadius: 8, cursor: "pointer",
+              fontSize: 12, fontWeight: 600,
+            }}>
+            通知を許可する
+          </button>
+        </div>
+      )}
+      {notifPerm === "granted" && (
+        <div style={{
+          padding: 8, background: "#E8F7F0", borderRadius: 8, marginBottom: 12,
+          fontSize: 11, color: "#0A6B4E",
+          display: "flex", alignItems: "center", gap: 6,
+        }}>
+          <CheckCircle2 size={13} /> 通知が有効です。予定の時刻にお知らせします。
+        </div>
+      )}
+      {notifPerm === "denied" && (
+        <div style={{
+          padding: 8, background: "#FDECEA", borderRadius: 8, marginBottom: 12,
+          fontSize: 11, color: "#8B2A1F",
+          lineHeight: 1.5,
+        }}>
+          通知がブロックされています。<br/>ブラウザ設定から「通知」を許可してください。
+        </div>
+      )}
+
+      {!adding && !editingId ? (
+        <button onClick={() => setAdding(true)}
+          style={{
+            width: "100%", padding: 12, marginBottom: 12,
+            background: "#FFF", color: t.warn,
+            border: `2px dashed ${t.warn}`, borderRadius: 12,
+            cursor: "pointer", fontSize: 13, fontWeight: 700,
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+          }}>
+          <Plus size={16} /> リマインダーを追加
+        </button>
+      ) : (
+        <div style={{
+          background: "#FFF", border: `1.5px solid ${t.warn}`,
+          borderRadius: 12, padding: 12, marginBottom: 12,
+          animation: "slideIn 0.3s",
+        }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: t.warn, marginBottom: 8 }}>
+            {editingId ? "予定を編集" : "新しい予定"}
+          </div>
+          <input type="text" placeholder="例: 自立支援医療の更新"
+            value={d.title} onChange={e => setD(x => ({ ...x, title: e.target.value }))} style={SMALL_INPUT} />
+          <div style={{ display: "flex", gap: 6 }}>
+            <input type="date" value={d.date} onChange={e => setD(x => ({ ...x, date: e.target.value }))}
+              style={{ ...SMALL_INPUT, flex: 2 }} />
+            <input type="time" value={d.time} onChange={e => setD(x => ({ ...x, time: e.target.value }))}
+              style={{ ...SMALL_INPUT, flex: 1 }} />
+          </div>
+          {bookmarks.length > 0 && (
+            <select value={d.bookmarkId} onChange={e => setD(x => ({ ...x, bookmarkId: e.target.value, customRelated: "" }))} style={SMALL_INPUT}>
+              <option value="">関連する制度(任意)</option>
+              {bookmarks.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}
+              <option value="__custom__">▼ 自分で記入する</option>
+            </select>
+          )}
+          {(d.bookmarkId === "__custom__" || (!d.bookmarkId && bookmarks.length === 0)) && (
+            <input type="text" placeholder="関連する制度を自分で入力(任意)"
+              value={d.customRelated}
+              onChange={e => setD(x => ({ ...x, customRelated: e.target.value, bookmarkId: e.target.value ? "__custom__" : "" }))}
+              style={SMALL_INPUT} />
+          )}
+          <textarea placeholder="メモ(持ち物・場所など)" rows={2}
+            value={d.notes} onChange={e => setD(x => ({ ...x, notes: e.target.value }))}
+            style={{ ...SMALL_INPUT, resize: "none" }} />
+          <div style={{ display: "flex", gap: 6 }}>
+            <button onClick={save} disabled={!d.title.trim() || !d.date}
+              style={{
+                flex: 1, padding: 10,
+                background: (d.title.trim() && d.date) ? t.warn : "#C9D6E0",
+                color: "#FFF", border: "none", borderRadius: 8,
+                fontSize: 12, fontWeight: 700,
+                cursor: (d.title.trim() && d.date) ? "pointer" : "not-allowed",
+              }}>{editingId ? "更新" : "保存"}</button>
+            <button onClick={cancelEdit}
+              style={{
+                padding: "10px 14px", background: "transparent", color: t.inkSoft,
+                border: `1px solid ${t.ice}`, borderRadius: 8,
+                fontSize: 12, fontWeight: 600, cursor: "pointer",
+              }}>キャンセル</button>
+          </div>
+        </div>
+      )}
+
+      {sorted.length === 0 ? (
+        <div style={{ textAlign: "center", padding: 30, color: t.inkSoft, fontSize: 13 }}>
+          <Dolphin size={80} float />
+          <p style={{ margin: "10px 0 0" }}>予定はまだありません</p>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {sorted.map(r => {
+            const days = daysUntil(r.date);
+            const past = days !== null && days < 0;
+            const urgent = days !== null && days >= 0 && days <= 7;
+            const related = bookmarks.find(b => b.id === r.bookmarkId);
+            const customRel = r.customRelated;
+            return (
+              <article key={r.id} style={{
+                background: "#FFF", border: `1px solid ${t.ice}`,
+                borderLeft: `4px solid ${past ? "#A8A8A8" : urgent ? t.warn : t.primary}`,
+                borderRadius: 12, padding: 12, opacity: past ? 0.6 : 1,
+              }}>
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                  {urgent ? <BellRing size={16} color={t.warn} style={{ marginTop: 2 }} /> :
+                    <Bell size={16} color={past ? "#A8A8A8" : t.primary} style={{ marginTop: 2 }} />}
+                  <div style={{ flex: 1 }}>
+                    <h3 style={{ fontSize: 14, fontWeight: 700, color: t.primaryDeep, margin: 0 }}>{r.title}</h3>
+                    <div style={{
+                      fontSize: 11, color: urgent ? t.warn : t.inkSoft,
+                      fontWeight: urgent ? 700 : 400, marginTop: 3,
+                    }}>
+                      📅 {fmtDateLong(r.date)} {r.time || "09:00"}
+                      {days !== null && (
+                        past ? " (終了)" :
+                        days === 0 ? " (今日!)" :
+                        days === 1 ? " (明日)" :
+                        ` (あと${days}日)`
+                      )}
+                    </div>
+                    {(related || customRel) && (
+                      <div style={{
+                        fontSize: 10, color: t.inkSoft, marginTop: 3,
+                        display: "inline-flex", alignItems: "center", gap: 4,
+                        padding: "1px 6px", background: "#F0F8FC", borderRadius: 4,
+                      }}>
+                        <Bookmark size={9} color={t.bookmark} fill={t.bookmark} />
+                        {related ? related.title : customRel}
+                      </div>
+                    )}
+                    {r.notes && (
+                      <p style={{
+                        fontSize: 12, color: t.ink, margin: "6px 0 0",
+                        lineHeight: 1.5, whiteSpace: "pre-wrap",
+                      }}>{r.notes}</p>
+                    )}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <button type="button" onClick={() => startEdit(r)} aria-label="編集"
+                      style={{
+                        border: "none", background: "#F0F8FC",
+                        cursor: "pointer", padding: 6, borderRadius: 6,
+                      }}>
+                      <Edit3 size={14} color={t.primary} />
+                    </button>
+                    <button type="button" onClick={() => setConfirmId(r.id)} aria-label="削除"
+                      style={{
+                        border: "none", background: "#FFEEEE",
+                        cursor: "pointer", padding: 6, borderRadius: 6,
+                      }}>
+                      <Trash2 size={14} color={t.danger} />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+      <ConfirmDialog
+        open={confirmId !== null}
+        message="この予定を削除しますか?"
+        onConfirm={() => remove(confirmId)}
+        onCancel={() => setConfirmId(null)}
+      />
+    </div>
+  );
+}
+
+// ============================================================
+// 相談記録タブ(編集対応・自由記入対応)
+// ============================================================
+function Consultations({ consultations, setConsultations, bookmarks }) {
+  const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
+  const [d, setD] = useState({
+    date: new Date().toISOString().split("T")[0],
+    place: "", person: "", content: "", nextAction: "",
+    bookmarkId: "", customRelated: "",
+  });
+  const reset = () => setD({
+    date: new Date().toISOString().split("T")[0],
+    place: "", person: "", content: "", nextAction: "",
+    bookmarkId: "", customRelated: "",
+  });
+  const startEdit = (c) => {
+    setEditingId(c.id);
+    setD({
+      date: c.date, place: c.place || "", person: c.person || "",
+      content: c.content || "", nextAction: c.nextAction || "",
+      bookmarkId: c.bookmarkId || "",
+      customRelated: c.customRelated || "",
+    });
+    setAdding(false);
+  };
+  const save = () => {
+    if (!d.place.trim() && !d.content.trim()) return;
+    if (editingId) {
+      setConsultations(cs => cs.map(c => c.id === editingId ? {
+        ...c, ...d,
+        place: d.place.trim(), person: d.person.trim(),
+        content: d.content.trim(), nextAction: d.nextAction.trim(),
+        bookmarkId: d.bookmarkId === "__custom__" ? null : (d.bookmarkId || null),
+        customRelated: d.customRelated.trim() || null,
+        updatedAt: new Date().toISOString(),
+      } : c));
+      setEditingId(null);
+    } else {
+      setConsultations(cs => [{
+        id: Date.now(), ...d,
+        place: d.place.trim(), person: d.person.trim(),
+        content: d.content.trim(), nextAction: d.nextAction.trim(),
+        bookmarkId: d.bookmarkId === "__custom__" ? null : (d.bookmarkId || null),
+        customRelated: d.customRelated.trim() || null,
+        createdAt: new Date().toISOString(),
+      }, ...cs]);
+    }
+    reset(); setAdding(false);
+  };
+  const cancelEdit = () => { setAdding(false); setEditingId(null); reset(); };
+  const remove = (id) => {
+    setConsultations(cs => cs.filter(c => c.id !== id));
+    setConfirmId(null);
+  };
+
+  const sorted = [...consultations].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  return (
+    <div>
+      <div style={{
+        padding: 10, background: "#E8F7F0", borderRadius: 10, marginBottom: 12,
+        fontSize: 11, color: "#0A6B4E", lineHeight: 1.5,
+      }}>
+        📋 窓口で話したこと・次にやることを記録できます。<br/>
+        複数窓口を回るときの混乱を防ぎます。
+        <br/><br/>
+        <strong>💡 窓口で対応に困ったときの記録にも使えます。</strong><br/>
+        「いつ・どこの・誰に・何と言われたか」を残しておくと、
+        審査請求や苦情申し立ての際に役立ちます。
+      </div>
+
+      {!adding && !editingId ? (
+        <button onClick={() => setAdding(true)}
+          style={{
+            width: "100%", padding: 12, marginBottom: 12,
+            background: "#FFF", color: t.ok,
+            border: `2px dashed ${t.ok}`, borderRadius: 12,
+            cursor: "pointer", fontSize: 13, fontWeight: 700,
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+          }}>
+          <Plus size={16} /> 相談記録を追加
+        </button>
+      ) : (
+        <div style={{
+          background: "#FFF", border: `1.5px solid ${t.ok}`,
+          borderRadius: 12, padding: 12, marginBottom: 12,
+          animation: "slideIn 0.3s",
+        }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: t.ok, marginBottom: 8 }}>
+            {editingId ? "記録を編集" : "新しい記録"}
+          </div>
+          <ConsultField label="相談日">
+            <input type="date" value={d.date}
+              onChange={e => setD(x => ({ ...x, date: e.target.value }))} style={SMALL_INPUT} />
+          </ConsultField>
+          <ConsultField label="場所・窓口">
+            <input type="text" placeholder="例: 市役所障害福祉課"
+              value={d.place} onChange={e => setD(x => ({ ...x, place: e.target.value }))} style={SMALL_INPUT} />
+          </ConsultField>
+          <ConsultField label="担当者(わかる範囲で)">
+            <input type="text" placeholder="例: 田中さん"
+              value={d.person} onChange={e => setD(x => ({ ...x, person: e.target.value }))} style={SMALL_INPUT} />
+          </ConsultField>
+          <ConsultField label="話した内容">
+            <textarea placeholder="制度の説明を受けた、申請書をもらった、断られた、など" rows={3}
+              value={d.content} onChange={e => setD(x => ({ ...x, content: e.target.value }))}
+              style={{ ...SMALL_INPUT, resize: "none" }} />
+          </ConsultField>
+          <ConsultField label="次にやること">
+            <textarea placeholder="例: 診断書を主治医に依頼する" rows={2}
+              value={d.nextAction} onChange={e => setD(x => ({ ...x, nextAction: e.target.value }))}
+              style={{ ...SMALL_INPUT, resize: "none" }} />
+          </ConsultField>
+          <ConsultField label="関連する制度(任意)">
+            {bookmarks.length > 0 ? (
+              <>
+                <select value={d.bookmarkId}
+                  onChange={e => setD(x => ({ ...x, bookmarkId: e.target.value, customRelated: e.target.value === "__custom__" ? x.customRelated : "" }))} style={SMALL_INPUT}>
+                  <option value="">なし</option>
+                  {bookmarks.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}
+                  <option value="__custom__">▼ 自分で記入する</option>
+                </select>
+                {d.bookmarkId === "__custom__" && (
+                  <input type="text" placeholder="制度名を入力"
+                    value={d.customRelated}
+                    onChange={e => setD(x => ({ ...x, customRelated: e.target.value }))} style={SMALL_INPUT} />
+                )}
+              </>
+            ) : (
+              <input type="text" placeholder="制度名を自由に入力"
+                value={d.customRelated}
+                onChange={e => setD(x => ({ ...x, customRelated: e.target.value }))} style={SMALL_INPUT} />
+            )}
+          </ConsultField>
+          <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
+            <button onClick={save} disabled={!d.place.trim() && !d.content.trim()}
+              style={{
+                flex: 1, padding: 10,
+                background: (d.place.trim() || d.content.trim()) ? t.ok : "#C9D6E0",
+                color: "#FFF", border: "none", borderRadius: 8,
+                fontSize: 12, fontWeight: 700,
+                cursor: (d.place.trim() || d.content.trim()) ? "pointer" : "not-allowed",
+              }}>{editingId ? "更新" : "保存"}</button>
+            <button onClick={cancelEdit}
+              style={{
+                padding: "10px 14px", background: "transparent", color: t.inkSoft,
+                border: `1px solid ${t.ice}`, borderRadius: 8,
+                fontSize: 12, fontWeight: 600, cursor: "pointer",
+              }}>キャンセル</button>
+          </div>
+        </div>
+      )}
+
+      {sorted.length === 0 ? (
+        <div style={{ textAlign: "center", padding: 30, color: t.inkSoft, fontSize: 13 }}>
+          <Dolphin size={80} float />
+          <p style={{ margin: "10px 0 0" }}>相談記録はまだありません</p>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {sorted.map(c => {
+            const related = bookmarks.find(b => b.id === c.bookmarkId);
+            return (
+              <article key={c.id} style={{
+                background: "#FFF", border: `1px solid ${t.ice}`,
+                borderLeft: `4px solid ${t.ok}`,
+                borderRadius: 12, padding: 12,
+              }}>
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 6 }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 11, color: t.inkSoft, fontWeight: 600 }}>
+                      📅 {fmtDateLong(c.date)}
+                    </div>
+                    {c.place && (
+                      <div style={{ fontSize: 13, color: t.primaryDeep, fontWeight: 700, marginTop: 2 }}>
+                        📍 {c.place}
+                        {c.person && <span style={{ fontSize: 11, fontWeight: 400, color: t.inkSoft, marginLeft: 6 }}>
+                          ({c.person})
+                        </span>}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <button type="button" onClick={() => startEdit(c)} aria-label="編集"
+                      style={{
+                        border: "none", background: "#F0F8FC",
+                        cursor: "pointer", padding: 6, borderRadius: 6,
+                      }}>
+                      <Edit3 size={14} color={t.primary} />
+                    </button>
+                    <button type="button" onClick={() => setConfirmId(c.id)} aria-label="削除"
+                      style={{
+                        border: "none", background: "#FFEEEE",
+                        cursor: "pointer", padding: 6, borderRadius: 6,
+                      }}>
+                      <Trash2 size={14} color={t.danger} />
+                    </button>
+                  </div>
+                </div>
+                {c.content && (
+                  <div style={{ fontSize: 12, color: t.ink, lineHeight: 1.5, marginTop: 6, whiteSpace: "pre-wrap" }}>
+                    {c.content}
+                  </div>
+                )}
+                {c.nextAction && (
+                  <div style={{
+                    marginTop: 6, padding: "6px 10px",
+                    background: "#FFF9E6",
+                    border: `1px solid #F4C97E`, borderRadius: 6,
+                    fontSize: 12, color: "#8B6914", whiteSpace: "pre-wrap",
+                  }}>
+                    <strong>✓ 次にやること:</strong><br/>{c.nextAction}
+                  </div>
+                )}
+                {(related || c.customRelated) && (
+                  <div style={{
+                    fontSize: 10, color: t.inkSoft, marginTop: 6,
+                    display: "inline-flex", alignItems: "center", gap: 4,
+                    padding: "1px 6px", background: "#F0F8FC", borderRadius: 4,
+                  }}>
+                    <Bookmark size={9} color={t.bookmark} fill={t.bookmark} />
+                    {related ? related.title : c.customRelated}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+      <ConfirmDialog
+        open={confirmId !== null}
+        message="この記録を削除しますか?"
+        onConfirm={() => remove(confirmId)}
+        onCancel={() => setConfirmId(null)}
+      />
+    </div>
+  );
+}
+
+// ============================================================
+// メモタブ(編集対応)
+// ============================================================
+function Memos({ memos, setMemos }) {
+  const [draft, setDraft] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [confirmId, setConfirmId] = useState(null);
+  const add = () => {
+    if (!draft.trim()) return;
+    setMemos(m => [{ id: Date.now(), text: draft.trim(), at: new Date().toISOString() }, ...m]);
+    setDraft("");
+  };
+  const startEdit = (m) => { setEditingId(m.id); setEditDraft(m.text); };
+  const saveEdit = () => {
+    if (!editDraft.trim()) return;
+    setMemos(ms => ms.map(m => m.id === editingId ? { ...m, text: editDraft.trim(), updatedAt: new Date().toISOString() } : m));
+    setEditingId(null); setEditDraft("");
+  };
+  const del = (id) => {
+    setMemos(m => m.filter(x => x.id !== id));
+    setConfirmId(null);
+  };
+  return (
+    <div>
+      <div style={{
+        padding: 10, background: "#FFF9E6", borderRadius: 10, marginBottom: 12,
+        fontSize: 11, color: "#8B6914", lineHeight: 1.5,
+      }}>
+        📝 メモは<strong>このセッション内のみ</strong>保存されます。<br />
+        大事な内容は「出力」タブからテキストを保存してください。
+      </div>
+      <div style={{
+        display: "flex", gap: 8, marginBottom: 14, padding: 10,
+        background: "#FFF", borderRadius: 12, border: `1px solid ${t.ice}`,
+      }}>
+        <textarea value={draft} onChange={e => setDraft(e.target.value)}
+          placeholder="例: 自立支援医療の申請書類を確認する" rows={3}
+          style={{
+            flex: 1, resize: "none", border: "none", outline: "none",
+            fontSize: 13, fontFamily: "inherit", color: t.ink, background: "transparent",
+          }} />
+        <button onClick={add} disabled={!draft.trim()} aria-label="追加"
+          style={{
+            width: 40, height: 40, borderRadius: 10,
+            background: draft.trim() ? t.primary : "#C9D6E0",
+            color: "#FFF", border: "none",
+            cursor: draft.trim() ? "pointer" : "not-allowed",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            alignSelf: "flex-start",
+          }}>
+          <Plus size={20} />
+        </button>
+      </div>
+      {memos.length === 0 ? (
+        <div style={{ textAlign: "center", padding: 30, color: t.inkSoft, fontSize: 13 }}>
+          <Dolphin size={80} float />
+          <p style={{ margin: "10px 0 0" }}>まだメモはありません</p>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {memos.map(m => (
+            <div key={m.id} style={{
+              background: "#FFF", border: `1px solid ${t.ice}`,
+              borderRadius: 10, padding: 12,
+            }}>
+              {editingId === m.id ? (
+                <div>
+                  <textarea value={editDraft} onChange={e => setEditDraft(e.target.value)}
+                    rows={3} autoFocus
+                    style={{
+                      width: "100%", padding: 10, fontSize: 13, fontFamily: "inherit",
+                      border: `1.5px solid ${t.primary}`, borderRadius: 8, outline: "none",
+                      boxSizing: "border-box", resize: "none", color: t.ink,
+                    }} />
+                  <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                    <button onClick={saveEdit}
+                      style={{
+                        flex: 1, padding: "6px 10px",
+                        background: t.primary, color: "#FFF",
+                        border: "none", borderRadius: 8,
+                        fontSize: 12, fontWeight: 600, cursor: "pointer",
+                      }}>保存</button>
+                    <button onClick={() => { setEditingId(null); setEditDraft(""); }}
+                      style={{
+                        padding: "6px 12px", background: "transparent", color: t.inkSoft,
+                        border: `1px solid ${t.ice}`, borderRadius: 8,
+                        fontSize: 12, fontWeight: 600, cursor: "pointer",
+                      }}>キャンセル</button>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                  <div style={{ flex: 1 }}>
+                    <p style={{
+                      fontSize: 13, color: t.ink, margin: 0,
+                      lineHeight: 1.5, whiteSpace: "pre-wrap",
+                    }}>{m.text}</p>
+                    <div style={{ fontSize: 10, color: t.inkSoft, marginTop: 6 }}>
+                      {fmtDateTime(m.at)}{m.updatedAt ? " (編集済)" : ""}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <button type="button" onClick={() => startEdit(m)} aria-label="編集"
+                      style={{
+                        border: "none", background: "#F0F8FC",
+                        cursor: "pointer", padding: 6, borderRadius: 6,
+                      }}>
+                      <Edit3 size={14} color={t.primary} />
+                    </button>
+                    <button type="button" onClick={() => setConfirmId(m.id)} aria-label="削除"
+                      style={{
+                        border: "none", background: "#FFEEEE",
+                        cursor: "pointer", padding: 6, borderRadius: 6,
+                      }}>
+                      <Trash2 size={14} color={t.danger} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      <ConfirmDialog
+        open={confirmId !== null}
+        message="このメモを削除しますか?"
+        onConfirm={() => del(confirmId)}
+        onCancel={() => setConfirmId(null)}
+      />
+    </div>
+  );
+}
+
+// ============================================================
+// エクスポートタブ(コピーのみ・テキスト範囲選択方式)
+// ============================================================
+function Exports({ bookmarks, memos, consultations, reminders, profile }) {
+  const [format, setFormat] = useState("full");
+  const textareaRef = useRef(null);
+
+  const genText = () => {
+    const L = [];
+    L.push("━━━━━━━━━━━━━━━━━━━━");
+    L.push("  こころのnote @精神保健福祉士の福祉リサーチ");
+    L.push(`  出力日: ${fmtDateLong(new Date().toISOString())}`);
+    L.push("━━━━━━━━━━━━━━━━━━━━");
+    L.push("");
+
+    if (profile.zip) {
+      L.push("■ プロフィール(概要)");
+      L.push(`  郵便番号: ${profile.zip}`);
+      if (profile.handbookType && profile.handbookType !== "none") {
+        const ty = { physical: "身体", intellectual: "療育", mental: "精神" };
+        L.push(`  手帳: ${ty[profile.handbookType]}${profile.handbookGrade ? profile.handbookGrade + "級" : ""}`);
+      }
+      L.push("");
+    }
+
+    if ((format === "full" || format === "bookmarks") && bookmarks.length > 0) {
+      L.push(`■ しおりに保存した制度 (${bookmarks.length}件)`);
+      L.push("");
+      bookmarks.forEach((b, i) => {
+        const s = getStatus(b.status || "idea");
+        L.push(`${i + 1}. 【${s.label}】${b.title}`);
+        L.push(`   提供: ${b.source}`);
+        if (b.note) L.push(`   メモ: ${b.note}`);
+        const rel = reminders.filter(r => r.bookmarkId === b.id);
+        rel.forEach(r => L.push(`   🔔 ${fmtDateLong(r.date)} ${r.time || ""}: ${r.title}`));
+        L.push("");
+      });
+    }
+
+    if ((format === "full" || format === "consultations") && consultations.length > 0) {
+      L.push(`■ 相談記録 (${consultations.length}件)`);
+      L.push("");
+      const srt = [...consultations].sort((a, b) => new Date(b.date) - new Date(a.date));
+      srt.forEach(c => {
+        L.push(`・${fmtDateLong(c.date)}`);
+        if (c.place) L.push(`  場所: ${c.place}${c.person ? ` (${c.person})` : ""}`);
+        if (c.content) {
+          L.push(`  内容:`);
+          c.content.split("\n").forEach(x => L.push(`    ${x}`));
+        }
+        if (c.nextAction) {
+          L.push(`  → 次にやること:`);
+          c.nextAction.split("\n").forEach(x => L.push(`    ${x}`));
+        }
+        L.push("");
+      });
+    }
+
+    if (format === "full") {
+      if (reminders.length > 0) {
+        L.push(`■ 予定・リマインダー`);
+        L.push("");
+        const all = [...reminders].sort((a, b) =>
+          new Date(`${a.date}T${a.time || "09:00"}`) - new Date(`${b.date}T${b.time || "09:00"}`)
+        );
+        all.forEach(r => {
+          const d = daysUntil(r.date);
+          const dStr = d === null ? "" : d < 0 ? " (終了)" : d === 0 ? " (今日)" : d === 1 ? " (明日)" : ` (あと${d}日)`;
+          L.push(`・${fmtDateLong(r.date)} ${r.time || ""}${dStr}`);
+          L.push(`  ${r.title}`);
+          if (r.notes) r.notes.split("\n").forEach(x => L.push(`  ${x}`));
+          L.push("");
+        });
+      }
+      if (memos.length > 0) {
+        L.push(`■ メモ (${memos.length}件)`);
+        L.push("");
+        memos.forEach(m => {
+          L.push(`・${new Date(m.at).toLocaleDateString("ja-JP")}`);
+          m.text.split("\n").forEach(x => L.push(`  ${x}`));
+          L.push("");
+        });
+      }
+    }
+
+    L.push("━━━━━━━━━━━━━━━━━━━━");
+    L.push("※ この情報はあくまで目安です。");
+    L.push("  最終判断は自治体窓口でご確認ください。");
+    L.push("━━━━━━━━━━━━━━━━━━━━");
+    return L.join("\n");
+  };
+
+  const text = genText();
+  const has = bookmarks.length || memos.length || consultations.length || reminders.length;
+
+  // テキストエリア全選択
+  const selectAll = () => {
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+      textareaRef.current.select();
+    }
+  };
+
+  return (
+    <div>
+      <div style={{
+        padding: 10, background: "#F0F8FC", borderRadius: 10, marginBottom: 12,
+        fontSize: 11, color: t.primaryDeep, lineHeight: 1.5,
+      }}>
+        💾 しおり・記録・メモのテキストです。<br/>
+        <strong>下のテキストを長押し選択してコピー</strong>して、メモアプリやLINE等にペーストできます。<br/>
+        「すべて選択」ボタンで一括選択も可能です。
+      </div>
+
+      {!has ? (
+        <div style={{ textAlign: "center", padding: 30, color: t.inkSoft, fontSize: 13 }}>
+          <Dolphin size={80} float />
+          <p style={{ margin: "10px 0 0" }}>出力するデータがまだありません</p>
+        </div>
+      ) : (
+        <>
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: t.primaryDeep, marginBottom: 6 }}>
+              出力する内容
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              {[
+                { id: "full", label: "全部" },
+                { id: "bookmarks", label: "しおりのみ" },
+                { id: "consultations", label: "相談記録のみ" },
+              ].map(f => (
+                <button key={f.id} onClick={() => setFormat(f.id)}
+                  style={{
+                    flex: 1, padding: "6px 8px",
+                    background: format === f.id ? t.primary : "#FFF",
+                    color: format === f.id ? "#FFF" : t.ink,
+                    border: `1.5px solid ${format === f.id ? t.primary : t.ice}`,
+                    borderRadius: 8, cursor: "pointer",
+                    fontSize: 11, fontWeight: 600,
+                  }}>{f.label}</button>
+              ))}
+            </div>
+          </div>
+
+          {/* テキストエリア(範囲選択してコピー) */}
+          <textarea
+            ref={textareaRef}
+            value={text}
+            readOnly
+            style={{
+              width: "100%", height: 320,
+              padding: 12,
+              background: "#FAFCFD",
+              border: `1px solid ${t.ice}`,
+              borderRadius: 10,
+              fontSize: 11,
+              fontFamily: "'SF Mono', Consolas, monospace",
+              color: t.ink,
+              lineHeight: 1.6,
+              resize: "none",
+              boxSizing: "border-box",
+              outline: "none",
+              marginBottom: 8,
+            }}
+            onFocus={(e) => e.target.select()}
+          />
+
+          {/* すべて選択ボタンのみ */}
+          <button onClick={selectAll}
+            style={{
+              width: "100%", padding: 12,
+              background: t.primary, color: "#FFF",
+              border: "none", borderRadius: 10,
+              cursor: "pointer", fontSize: 13, fontWeight: 700,
+              display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+            }}>
+            <Copy size={14} /> テキストをすべて選択
+          </button>
+
+          <p style={{ fontSize: 10, color: t.inkSoft, textAlign: "center", margin: "10px 0 0", lineHeight: 1.5 }}>
+            選択後、長押しでコピーメニューが表示されます<br/>
+            ⚠ 個人情報が含まれるため、共有先にはご注意ください
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// ローディング
+// ============================================================
+function Loading() {
+  return (
+    <Screen title="検索中…">
+      <div style={{
+        display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+        height: "100%", minHeight: 500, textAlign: "center",
+      }}>
+        <div style={{ position: "relative", width: 220, height: 150 }}>
+          <svg viewBox="0 0 220 50" width="220" style={{ position: "absolute", bottom: 0 }}>
+            <path d="M 0 25 Q 25 15 50 25 T 100 25 T 150 25 T 220 25 V 50 H 0 Z" fill={t.accent} opacity="0.5">
+              <animate attributeName="d"
+                values="M 0 25 Q 25 15 50 25 T 100 25 T 150 25 T 220 25 V 50 H 0 Z;
+                        M 0 25 Q 25 35 50 25 T 100 25 T 150 25 T 220 25 V 50 H 0 Z;
+                        M 0 25 Q 25 15 50 25 T 100 25 T 150 25 T 220 25 V 50 H 0 Z"
+                dur="3s" repeatCount="indefinite" />
+            </path>
+          </svg>
+          <div style={{ position: "absolute", left: "50%", top: 10, transform: "translateX(-50%)" }}>
+            <Dolphin size={140} float />
+          </div>
+        </div>
+        <p style={{ marginTop: 26, fontSize: 14, color: t.primaryDeep, fontWeight: 600 }}>
+          あなたに合う制度を探しています
+        </p>
+      </div>
+    </Screen>
+  );
+}
+
+// ============================================================
+// カテゴリ定義
+// ============================================================
+const CATEGORY_META = {
+  money: { label: "金銭給付・年金", color: "#F4C97E" },
+  medical: { label: "医療", color: "#E89B9B" },
+  housing: { label: "住まい", color: "#B8DEF0" },
+  transport: { label: "移動・交通", color: "#A8D8A8" },
+  home_care: { label: "訪問系サービス", color: "#C8A8E0" },
+  day_activity: { label: "日中活動系", color: "#BFE0D4" },
+  facility: { label: "施設・入所系", color: "#9FBFD9" },
+  training: { label: "自立訓練系", color: "#D4BFA8" },
+  employment: { label: "就労支援系", color: t.blush },
+  hello_work: { label: "ハローワーク関連", color: "#FCB98C" },
+  consultation: { label: "相談支援・計画", color: "#D8C5E8" },
+  legal: { label: "権利擁護・法的支援", color: "#B8C8D8" },
+  syakyo: { label: "社協(社会福祉協議会)", color: "#9FBFD9" },
+  food: { label: "食料支援", color: "#FCB98C" },
+  emergency: { label: "緊急相談窓口", color: "#DC2626" },
+};
+
+// ============================================================
+// 結果画面
+// ============================================================
+function Results({ results, bookmarks, onBack, onDetail, onOpenMemo, onOpenProfile, bookmarkCount, reminderCount }) {
+  const grouped = {};
+  results.forEach(r => {
+    if (!grouped[r.category]) grouped[r.category] = [];
+    grouped[r.category].push(r);
+  });
+  const isB = (id) => bookmarks.some(b => b.itemId === id);
+  return (
+    <Screen title="マッチした社会資源" subtitle={`${results.length}件見つかりました`}
+      onBack={onBack} onOpenMemo={onOpenMemo} onOpenProfile={onOpenProfile}
+      bookmarkCount={bookmarkCount} reminderCount={reminderCount}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+        <Dolphin size={52} talk />
+        <p style={{ fontSize: 12, color: t.inkSoft, margin: 0, lineHeight: 1.5 }}>
+          気になる制度は詳細画面で<br/>
+          <Bookmark size={10} style={{ verticalAlign: "middle", color: t.bookmark }} />
+          しおりに保存できます
+        </p>
+      </div>
+      <Disclaimer />
+      {Object.keys(CATEGORY_META).map(cat => {
+        const items = grouped[cat];
+        if (!items || items.length === 0) return null;
+        const m = CATEGORY_META[cat];
+        return (
+          <div key={cat} style={{ marginBottom: 16 }}>
+            <div style={{
+              display: "flex", alignItems: "center", gap: 8,
+              padding: "6px 10px", marginBottom: 6,
+              background: m.color + "55",
+              borderLeft: `4px solid ${m.color}`, borderRadius: 6,
+            }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: t.primaryDeep }}>{m.label}</span>
+              <span style={{ fontSize: 11, color: t.inkSoft, marginLeft: "auto" }}>{items.length}件</span>
+            </div>
+            {items.map(r => <ResultCard key={r.id} item={r} bookmarked={isB(r.id)} onOpen={() => onDetail(r)} />)}
+          </div>
+        );
+      })}
+    </Screen>
+  );
+}
+
+// ============================================================
+// 詳細画面(窓口対応の心得コラム追加)
+// ============================================================
+function Detail({ item, onBack, profileZip, onOpenMemo, onOpenProfile, bookmarkCount, reminderCount, isBookmarked, onToggleBookmark }) {
+  const [anim, setAnim] = useState(false);
+  const toggle = () => {
+    onToggleBookmark(item);
+    setAnim(true);
+    setTimeout(() => setAnim(false), 600);
+  };
+  const q = (profileZip ? profileZip + " " : "") + item.title;
+  const url = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+
+  // 「窓口対応の心得」を表示する制度: 生活保護のみ
+  const showCounselTips = item.id === "seikatsu-hogo";
+
+  return (
+    <Screen title="制度の詳細" onBack={onBack}
+      onOpenMemo={onOpenMemo} onOpenProfile={onOpenProfile}
+      bookmarkCount={bookmarkCount} reminderCount={reminderCount}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 8 }}>
+        <div style={{ flex: 1 }}>
+          <h2 style={{ fontSize: 18, color: t.primaryDeep, margin: "4px 0 4px" }}>{item.title}</h2>
+          <div style={{ fontSize: 11, color: t.inkSoft }}>
+            根拠: {item.legalBasis || "自治体で要確認"}
+          </div>
+        </div>
+        <button onClick={toggle} aria-label={isBookmarked ? "しおりから外す" : "しおりに追加"}
+          style={{
+            flexShrink: 0, width: 44, height: 44, borderRadius: 12,
+            border: `2px solid ${isBookmarked ? t.bookmark : t.ice}`,
+            background: isBookmarked ? t.bookmark : "#FFF",
+            cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            animation: anim ? "bookmarkPop 0.6s ease" : "none",
+          }}>
+          {isBookmarked ? <BookmarkCheck size={22} color="#FFF" /> : <Bookmark size={22} color={t.bookmark} />}
+        </button>
+      </div>
+      {isBookmarked && (
+        <div style={{
+          padding: "6px 10px", marginBottom: 10,
+          background: "#FFF4E8", borderRadius: 8,
+          fontSize: 11, color: "#8B5E1F",
+          display: "flex", alignItems: "center", gap: 6,
+        }}>
+          <BookmarkCheck size={13} />
+          <span>しおりに追加済み。「しおり・記録」から進捗管理できます</span>
+        </div>
+      )}
+
+      <section style={{
+        background: "#FFF", border: `2px solid ${t.accent}`,
+        borderRadius: 14, padding: 14, marginBottom: 12,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
+          <Dolphin size={42} talk />
+          <strong style={{ fontSize: 13, color: t.primaryDeep }}>AIの簡単な解釈</strong>
+          <span style={{
+            fontSize: 10, padding: "2px 6px",
+            background: "#FDF4E8", color: "#8B5A1F", borderRadius: 4,
+            marginLeft: "auto", fontWeight: 600,
+          }}>参考</span>
+        </div>
+        <p style={{ fontSize: 13, lineHeight: 1.6, color: t.ink, margin: 0 }}>{item.aiExplanation}</p>
+      </section>
+
+      {/* 緊急連絡先(該当制度のみ) */}
+      {item.emergencyPhone && (
+        <PhoneCard phone={item.emergencyPhone} label="すぐにかける" />
+      )}
+
+      <Accordion title="受給条件" defaultOpen>
+        <ul style={{ paddingLeft: 18, margin: 0, fontSize: 13, lineHeight: 1.7 }}>
+          {(item.conditions || []).map((c, i) => <li key={i}>{c}</li>)}
+        </ul>
+      </Accordion>
+      <Accordion title="申請の流れ">
+        <div style={{ fontSize: 13, lineHeight: 1.7 }}>
+          <div><strong>窓口:</strong> {item.where}</div>
+          <div><strong>必要書類:</strong> {item.documents || "窓口でご確認ください"}</div>
+          <div><strong>審査期間:</strong> {item.processingTime || "ケースにより異なります"}</div>
+        </div>
+      </Accordion>
+      <Accordion title="最新情報を調べる">
+        <p style={{ fontSize: 13, lineHeight: 1.6, color: t.ink, margin: "0 0 10px" }}>
+          お住まいの地域の詳細条件は、検索で最新情報をご確認ください。
+        </p>
+        <a href={url} target="_blank" rel="noopener noreferrer"
+          style={{
+            display: "inline-flex", alignItems: "center", gap: 6,
+            padding: "10px 12px", background: t.primary, color: "#FFF",
+            textDecoration: "none", borderRadius: 10,
+            fontSize: 13, fontWeight: 600,
+          }}>
+          <Search size={14} />「{profileZip ? `${profileZip} ` : ""}{item.title}」で検索
+        </a>
+      </Accordion>
+      <Accordion title="併用できる制度">
+        <div style={{ fontSize: 13, lineHeight: 1.7 }}>
+          <div style={{ color: t.ok, marginBottom: 4 }}>
+            ✓ 併用可: {(item.combinableWith || []).join("、") || "—"}
+          </div>
+          <div style={{ color: t.warn }}>
+            ✗ 併用不可: {(item.notCombinableWith || []).join("、") || "—"}
+          </div>
+        </div>
+      </Accordion>
+
+      {/* 窓口対応の心得コラム(該当制度のみ) */}
+      {showCounselTips && (
+        <section style={{
+          marginTop: 14, padding: 14,
+          background: "linear-gradient(135deg, #FFF9E6 0%, #FFF4D6 100%)",
+          border: `2px solid ${t.warn}`, borderRadius: 14,
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+            <Lightbulb size={20} color={t.warn} />
+            <strong style={{ fontSize: 14, color: "#8B5E1F" }}>
+              窓口対応で困ったときは
+            </strong>
+          </div>
+
+          <div style={{ fontSize: 12, lineHeight: 1.7, color: "#5A4015" }}>
+            <p style={{ margin: "0 0 10px", fontWeight: 600 }}>
+              生活保護は<strong>憲法25条と生活保護法に基づく権利</strong>です。<br/>
+              窓口で申請書を渡さない・受け取らないことは<strong>法律上許されません</strong>。
+            </p>
+
+            <div style={{
+              padding: 10, background: "#FFFFFF",
+              borderRadius: 8, marginBottom: 10,
+              border: `1px solid ${t.warn}`,
+            }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: t.warn, marginBottom: 4 }}>
+                💬 はっきり伝える言葉
+              </div>
+              <div style={{ fontSize: 12 }}>
+                「今日は<strong>相談</strong>に来たのではなく、<br/>
+                <strong>申請書を出しに来ました。受理してください</strong>」<br/><br/>
+                申請書が手元になければ:<br/>
+                「<strong>申請書をください</strong>」と要求してください。
+              </div>
+            </div>
+
+            <div style={{
+              padding: 10, background: "#FFFFFF",
+              borderRadius: 8, marginBottom: 10,
+              border: `1px solid ${t.warn}`,
+            }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: t.warn, marginBottom: 4 }}>
+                💬 渋られたときの言葉
+              </div>
+              <div style={{ fontSize: 12 }}>
+                「申請書を受け取らないのは、<br/>
+                <strong>申請権の侵害(違法な水際作戦)</strong>に<br/>
+                なりませんか?」<br/>
+                <span style={{ fontSize: 11, color: t.inkSoft }}>
+                  ※静かに伝えるだけで対応が変わることがあります
+                </span>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: 10 }}>
+              <strong>🤝 同行をお願いできる人</strong>
+              <ul style={{ paddingLeft: 18, margin: "4px 0", fontSize: 12 }}>
+                <li>法テラス</li>
+                <li>生活保護の支援団体</li>
+                <li>福祉事務所に詳しい精神保健福祉士・ケアマネジャー</li>
+              </ul>
+            </div>
+
+            <div style={{
+              padding: 10, background: "#FFFFFF",
+              borderRadius: 8, border: `1px solid ${t.warn}`,
+            }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: t.warn, marginBottom: 4 }}>
+                📝 必ず記録(または録音)を
+              </div>
+              <div style={{ fontSize: 12, lineHeight: 1.6 }}>
+                <strong>「いつ・どこの窓口の・誰に・何と言われて<br/>断られたか」</strong>を記録してください。<br/>
+                後で<strong>審査請求や苦情申し立て</strong>をする際の<br/>強力な武器になります。
+                <br/><br/>
+                💡 このアプリの<strong>「記録」タブ</strong>を使うと<br/>
+                  日付・場所・担当者・内容を整理して残せます。
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section style={{
+        marginTop: 14, padding: 14,
+        background: "linear-gradient(135deg, #F3F9FD 0%, #EAF5FB 100%)",
+        border: `1px solid ${t.ice}`, borderRadius: 14,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+          <MessageCircleQuestion size={18} color={t.primary} />
+          <strong style={{ fontSize: 13, color: t.primaryDeep }}>この制度についてもっと知りたい</strong>
+        </div>
+        <p style={{ fontSize: 12, color: t.ink, margin: "0 0 10px", lineHeight: 1.5 }}>
+          精神保健福祉士に匿名で相談できます(mond匿名質問箱)
+        </p>
+        <a href="https://mond.how/ja/case_study_labo" target="_blank" rel="noopener noreferrer"
+          style={{
+            display: "inline-flex", alignItems: "center", gap: 6,
+            padding: "10px 12px", background: "#FFF", color: t.primary,
+            textDecoration: "none", border: `1.5px solid ${t.primary}`,
+            borderRadius: 10, fontSize: 13, fontWeight: 600,
+          }}>
+          <ExternalLink size={14} /> 精神保健福祉士に相談する
+        </a>
+      </section>
+      <Disclaimer />
+    </Screen>
+  );
+}
+
+// ============================================================
+// 制度データ(児童福祉削除、新規追加5件)
+// ============================================================
+const PROGRAMS = [
+  // === 生活保護(窓口対応コラム対象) ===
+  { id: "seikatsu-hogo", source: "国", category: "money", title: "生活保護",
+    summary: "生活に困窮する方に最低限度の生活を保障し自立を助長する制度。",
+    cost: "給付型(地域・世帯構成により金額決定)",
+    where: "お住まいの市区町村の福祉事務所",
+    documents: "申請書、本人確認書類、収入・資産がわかるもの(可能な範囲で)",
+    processingTime: "原則14日以内(最長30日)",
+    difficulty: 7, legalBasis: "生活保護法",
+    aiExplanation: "生活が苦しく、収入や資産だけでは最低限の暮らしができないときの最後のセーフティネットです。生活扶助・住宅扶助・医療扶助・介護扶助など8種類の扶助があり、世帯の状況に応じて支給されます。憲法25条に基づく権利であり、申請は国民の権利です。窓口で「働けるはず」「親族に頼めば」などと言われて追い返されるケース(水際作戦)が問題になっていますが、申請書を出す権利は誰にでもあります。一人で行きにくい場合は、支援団体や精神保健福祉士、法テラスへの同行を検討してください。",
+    conditions: ["世帯の収入・資産が最低生活費を下回ること", "働ける方は就労努力(義務ではあるが免除事由あり)", "活用できる他の制度を優先利用"],
+    combinableWith: ["医療扶助(自立支援医療→医療扶助に切替)", "住宅扶助"],
+    notCombinableWith: ["障害年金は収入認定される(差額支給)"] },
+
+  // 既存
+  { id: "shogai-kiso-nenkin", source: "国", category: "money", title: "障害基礎年金",
+    summary: "国民年金加入中または20歳前の初診による障害で生活・仕事に制限がある方への年金。",
+    cost: "1級 月額約8.5万円、2級 月額約6.8万円", where: "年金事務所または市区町村の年金担当",
+    documents: "請求書、診断書、病歴・就労状況等申立書", processingTime: "約3〜4ヶ月",
+    difficulty: 8, legalBasis: "国民年金法",
+    aiExplanation: "初診日に国民年金加入中だった方、または20歳前に初診があった方が対象の年金です。1級・2級の認定があり、日常生活にどれくらい支障があるかが基準になります。初診日証明と詳細な病歴申立てが必要で、手続きが複雑なため社会保険労務士に相談する方も多い制度です。",
+    conditions: ["初診日が国民年金加入中、または20歳前", "保険料納付要件", "障害認定日に1級または2級の状態"],
+    combinableWith: ["自立支援医療", "精神保健福祉手帳"],
+    notCombinableWith: ["同一事由の傷病手当金(調整あり)"] },
+  { id: "kenpo-syobyo", source: "国", category: "money", title: "健康保険の傷病手当金",
+    summary: "会社員等が病気・ケガで4日以上仕事を休んだときの所得保障(最長1年6ヶ月)。",
+    cost: "給付型(標準報酬日額の約2/3)", where: "加入している健康保険組合または協会けんぽ",
+    documents: "傷病手当金支給申請書", processingTime: "約1〜2ヶ月",
+    difficulty: 5, legalBasis: "健康保険法 第99条",
+    aiExplanation: "在職中に病気やケガで働けなくなった会社員が、収入減を補うための給付です。連続する3日間の待期後、4日目以降の休業について支給されます。うつ病等の精神疾患でも対象で、休職中の生活を支える重要な制度です。",
+    conditions: ["健康保険の被保険者", "業務外の病気・ケガ", "連続3日間の待期後4日以上休業"],
+    combinableWith: ["障害年金(同一事由は調整)", "自立支援医療"],
+    notCombinableWith: ["雇用保険基本手当(同時期)"] },
+  { id: "jiritsu-iryou", source: "国", category: "medical", title: "自立支援医療(精神通院医療)",
+    summary: "精神疾患の通院医療費が原則1割負担に。所得に応じた月額上限あり。",
+    cost: "原則1割負担", where: "市区町村の障害福祉担当窓口",
+    documents: "申請書、医師意見書、健康保険証", processingTime: "約1〜2ヶ月",
+    difficulty: 4, legalBasis: "障害者総合支援法 第52条",
+    aiExplanation: "精神科・心療内科に通院している方の医療費負担を軽くする制度です。薬代も対象になります。主治医の診断書と申請書類を市区町村の担当窓口に提出し、1年ごとに更新します。指定自立支援医療機関での受診が必要です。",
+    conditions: ["精神疾患により継続的な通院治療を受けていること", "主治医の意見書", "世帯の所得に応じた月額上限"],
+    combinableWith: ["福祉医療費助成制度", "精神保健福祉手帳"],
+    notCombinableWith: ["生活保護医療扶助"] },
+  { id: "seishin-daycare", source: "医療", category: "medical", title: "精神科デイケア",
+    summary: "精神科医療機関で行う日中のリハビリプログラム(医療保険適用)。",
+    cost: "医療保険1〜3割負担", where: "精神科デイケアを実施している医療機関",
+    documents: "医師の指示書", processingTime: "主治医と相談後すぐ",
+    difficulty: 2, legalBasis: "診療報酬",
+    aiExplanation: "医療機関で行う、グループでのリハビリプログラムです。生活リズムを整える・対人交流に慣れる・就労への足がかりにする、といった目的で利用されます。障害福祉サービスではなく医療なので、主治医と相談して開始します。",
+    conditions: ["精神疾患により主治医が必要と認める"],
+    combinableWith: ["自立支援医療", "障害年金"], notCombinableWith: [] },
+  { id: "kyotaku-kaigo", source: "国", category: "home_care", title: "居宅介護(ヘルパー)",
+    summary: "自宅での入浴・排せつ・食事の介護、家事援助、通院等介助。",
+    cost: "原則1割負担", where: "市区町村 → 相談支援事業所",
+    documents: "申請書、障害者手帳、サービス等利用計画案", processingTime: "約1〜2ヶ月",
+    difficulty: 7, legalBasis: "障害者総合支援法",
+    aiExplanation: "自宅での生活を支えるヘルパー派遣サービスです。身体介護・家事援助・通院等介助などがあり、必要に応じて組み合わせて使います。",
+    conditions: ["障害支援区分1以上", "サービス等利用計画の作成", "市区町村の支給決定"],
+    combinableWith: ["重度訪問介護", "同行援護"],
+    notCombinableWith: ["65歳以上は介護保険優先"] },
+  { id: "chiiki-katsudo-1", source: "国", category: "day_activity", title: "地域活動支援センター Ⅰ型",
+    summary: "精神保健福祉士等の専門職を配置し、相談・医療/福祉連携を行う地域活動拠点。",
+    cost: "原則無料〜低額", where: "市区町村 → センター直接",
+    documents: "利用申込書", processingTime: "相談後すぐ",
+    difficulty: 2, legalBasis: "障害者総合支援法 地域生活支援事業",
+    aiExplanation: "障害のある方が集い、創作活動や社会との交流を図れる場です。Ⅰ型は精神保健福祉士等の専門職が配置され、相談機能・地域連携機能を持つのが特徴です。手帳がなくても利用できる自治体も多く、気軽に立ち寄れる居場所として機能します。",
+    conditions: ["障害により日中活動の場を必要とする方"],
+    combinableWith: ["自立支援医療", "障害年金"], notCombinableWith: [] },
+  { id: "shuro-iko", source: "国", category: "employment", title: "就労移行支援",
+    summary: "一般企業への就職を目指す方への訓練・支援(最長2年)。",
+    cost: "原則1割負担・非課税世帯は無料", where: "市区町村 → 就労移行支援事業所",
+    documents: "申請書、障害者手帳または医師の診断書", processingTime: "約1ヶ月",
+    difficulty: 6, legalBasis: "障害者総合支援法",
+    aiExplanation: "働きたいけど不安がある方のための準備期間です。生活リズムを整えることから職場実習、就職活動まで段階的にサポートします。利用期間は原則2年間で、就職後も定着支援が受けられます。まず通うこと自体から始めて大丈夫です。",
+    conditions: ["65歳未満", "一般就労を希望", "障害者手帳または診断書"],
+    combinableWith: ["自立支援医療", "障害年金"],
+    notCombinableWith: ["就労継続支援A型・B型"] },
+  { id: "hw-shogai", source: "ハローワーク", category: "hello_work", title: "ハローワーク 専門援助部門",
+    summary: "障害のある方への専門の職業相談・職業紹介。障害者雇用枠の求人紹介も。",
+    cost: "無料", where: "各ハローワーク内「専門援助部門」",
+    documents: "求職申込書、障害者手帳または診断書", processingTime: "求職登録後すぐ",
+    difficulty: 3, legalBasis: "職業安定法、障害者雇用促進法",
+    aiExplanation: "ハローワークの中に設置された、障害のある方専用の相談窓口です。一般窓口と違い、障害特性への理解があるナビゲーター等が対応します。手帳がなくても診断書等で相談可能な場合があります。",
+    conditions: ["求職中の障害のある方"],
+    combinableWith: ["雇用保険", "就労移行支援", "ジョブコーチ"], notCombinableWith: [] },
+  { id: "hw-koyo", source: "ハローワーク", category: "hello_work", title: "雇用保険 基本手当",
+    summary: "離職後に再就職活動をする方への給付。障害のある方は給付日数が延長。",
+    cost: "給付型", where: "ハローワーク",
+    documents: "離職票、本人確認書類", processingTime: "待期7日+給付制限",
+    difficulty: 4, legalBasis: "雇用保険法",
+    aiExplanation: "会社を辞めた後、求職活動中に受け取れる給付金です。障害者手帳等をお持ちの方は「就職困難者」として、通常より給付日数が長くなります。病気で働けない期間は「受給期間の延長」制度で受給時期を先延ばしできます。",
+    conditions: ["雇用保険の被保険者期間要件", "働く意思と能力"],
+    combinableWith: ["職業訓練受講給付金"],
+    notCombinableWith: ["傷病手当金"] },
+  { id: "nichijo-jiritsu", source: "社協", category: "syakyo", title: "日常生活自立支援事業(金銭管理)",
+    summary: "認知症・知的/精神障害等で金銭管理に不安のある方を支援(社協)。",
+    cost: "相談無料。利用料 1回1,200円程度", where: "市区町村の社会福祉協議会(社協)",
+    documents: "相談から", processingTime: "契約まで1〜2ヶ月",
+    difficulty: 3, legalBasis: "社会福祉法 第81条",
+    aiExplanation: "『通帳をなくしやすい』『お金の計算が難しい』など金銭管理に不安があるときの社協の支援事業です。福祉サービスの利用援助、日常的金銭管理、書類等の預かりが受けられます。成年後見制度ほど重くない、緩やかな支援が特徴で、意外と知られていない大切な制度です。",
+    conditions: ["判断能力が不十分な方", "契約内容を理解できる能力"],
+    combinableWith: ["障害年金", "自立支援医療", "成年後見制度"], notCombinableWith: [] },
+  { id: "jukyo-kakuho", source: "国", category: "housing", title: "住居確保給付金",
+    summary: "離職・減収等で家賃支払いが困難な方への家賃相当額の給付(最長9ヶ月)。",
+    cost: "給付型(返済不要)", where: "自立相談支援機関(市区町村)",
+    documents: "申請書、収入・資産証明、離職等証明", processingTime: "約2週間〜1ヶ月",
+    difficulty: 5, legalBasis: "生活困窮者自立支援法",
+    aiExplanation: "離職・廃業や収入減で家賃が払えなくなりそうなときの給付金です。自立相談支援機関(多くは社協や市区町村)が窓口で、求職活動や家計改善の相談とセットで受けられます。家賃は本人ではなく大家さんに直接支払われる仕組みです。",
+    conditions: ["離職・廃業から2年以内、または同等の収入減少", "世帯収入・資産が基準額以下"],
+    combinableWith: ["生活福祉資金"],
+    notCombinableWith: ["生活保護の住宅扶助"] },
+  { id: "kikan-soudan", source: "国", category: "consultation", title: "基幹相談支援センター",
+    summary: "障害のある方の総合的・専門的な相談窓口(無料)。",
+    cost: "無料", where: "市区町村ごとに設置",
+    documents: "不要", processingTime: "即日〜",
+    difficulty: 1, legalBasis: "障害者総合支援法",
+    aiExplanation: "まずどこに相談すればいいか分からない時の入口です。制度の案内、事業所の紹介、権利擁護、虐待防止など幅広く対応します。電話相談から始められる自治体が多いので、一人で抱え込まずに連絡してみてください。",
+    conditions: ["障害のある本人、ご家族、関係者"],
+    combinableWith: ["全ての福祉制度"], notCombinableWith: [] },
+  { id: "houterasu", source: "国", category: "legal", title: "法テラス",
+    summary: "経済的に余裕のない方への無料法律相談・弁護士費用立替。",
+    cost: "法律相談は無料(要件あり)", where: "法テラス各地事務所",
+    documents: "収入・資産を確認できる書類", processingTime: "相談は即日〜",
+    difficulty: 3, legalBasis: "総合法律支援法",
+    aiExplanation: "法律問題で困っている方のための公的な相談窓口です。借金・離婚・労働・消費者トラブル・相続など幅広く対応し、収入・資産が基準以下の方は無料相談・弁護士費用立替が使えます。",
+    conditions: ["民事法律扶助は収入・資産要件あり"],
+    combinableWith: ["成年後見制度", "生活保護"], notCombinableWith: [] },
+
+  // === 新規追加(精神保健福祉系・若者支援系) ===
+  { id: "seishin-hofuku-center", source: "都道府県", category: "consultation", title: "精神保健福祉センター",
+    summary: "精神保健・心の健康に関する都道府県の中核相談機関。専門職による相談・デイケア・家族教室など。",
+    cost: "原則無料(一部プログラムは実費)",
+    where: "各都道府県・政令指定都市に1ヶ所設置",
+    documents: "不要(電話相談から)",
+    processingTime: "予約制(数週間先になる場合あり)",
+    difficulty: 2, legalBasis: "精神保健福祉法 第6条",
+    aiExplanation: "心の健康・精神疾患・依存症・思春期問題・自殺予防など、精神保健に関する幅広い相談を受け付ける都道府県の中核機関です。精神保健福祉士・保健師・公認心理師などの専門職が対応し、本人だけでなくご家族からの相談も歓迎されます。診断や治療は行いませんが、医療機関の紹介・制度の案内・家族教室・自助グループの紹介など、地域の精神保健を支える司令塔的な役割を持ちます。一人で抱え込む前に、まず電話してみることをおすすめします。",
+    conditions: ["心の健康に関する相談を希望する方とそのご家族"],
+    combinableWith: ["保健所", "自立支援医療", "地域活動支援センター"],
+    notCombinableWith: [] },
+
+  { id: "wakamono-sapo", source: "国", category: "employment", title: "地域若者サポートステーション(サポステ)",
+    summary: "働くことに悩みを抱える15〜49歳への就労支援(無料)。",
+    cost: "無料",
+    where: "全国約180ヶ所(厚労省委託のNPO等が運営)",
+    documents: "不要(初回面談から)",
+    processingTime: "面談予約後、随時利用可",
+    difficulty: 2, legalBasis: "厚生労働省委託事業",
+    aiExplanation: "「働きたいけど一歩が踏み出せない」「ブランクが長く不安」「人と話すのが苦手」など、就労に踏み出せない方を支える厚労省委託の支援機関です。キャリアコンサルタントによる個別相談、ビジネスマナー講座、コミュニケーション訓練、職場体験などを段階的に提供します。ハローワークが「すぐ働ける人向け」だとすれば、サポステはその<strong>手前の段階</strong>から支援する場所。手帳がなくても、診断がなくても、無料で利用できる柔軟さが特徴です。",
+    conditions: ["15〜49歳", "現在働いていない方", "学校に在籍していない方が中心"],
+    combinableWith: ["ハローワーク", "就労移行支援", "市町村若者支援"],
+    notCombinableWith: [] },
+
+  { id: "shogaisha-shokugyou-center", source: "国", category: "employment", title: "障害者職業センター",
+    summary: "障害のある方の就労・職場定着を専門的に支援する国の機関(高齢・障害・求職者雇用支援機構)。",
+    cost: "無料",
+    where: "各都道府県に1ヶ所(地域障害者職業センター)",
+    documents: "障害者手帳または医師の意見書",
+    processingTime: "予約制(数週間〜)",
+    difficulty: 4, legalBasis: "障害者雇用促進法",
+    aiExplanation: "障害のある方の<strong>就労に特化した専門機関</strong>です。職業評価(自分に合う仕事の見立て)、職業準備支援(8〜12週間の通所訓練)、ジョブコーチ支援(職場に支援員が同行)、リワーク支援(うつ病等で休職中の復職支援)など、ハローワークや就労移行支援では対応しきれない専門的なプログラムを提供します。特にリワーク支援は精神疾患で休職中の方の復職プログラムとして全国で利用されています。費用は全額国負担で無料です。",
+    conditions: ["障害者手帳または医師の意見書がある方", "就労や復職を希望する方"],
+    combinableWith: ["ハローワーク", "就労移行支援", "自立支援医療"],
+    notCombinableWith: [] },
+
+  { id: "shichoson-wakamono", source: "自治体", category: "consultation", title: "市町村の若者支援(子ども・若者総合相談センター等)",
+    summary: "ニート・ひきこもり・不登校など、若者と家族の総合相談窓口(自治体ごとに名称・体制差あり)。",
+    cost: "無料",
+    where: "市区町村の子ども・若者支援担当課または委託相談窓口",
+    documents: "不要",
+    processingTime: "電話相談・予約面談",
+    difficulty: 1, legalBasis: "子ども・若者育成支援推進法",
+    aiExplanation: "国の法律(子ども・若者育成支援推進法)に基づき、各自治体が設置している若者の総合相談窓口です。名称は「子ども・若者総合相談センター」「青少年相談センター」「若者サポートデスク」など自治体ごとに様々で、ひきこもり・不登校・ニート・進路の悩み・家族関係の悩みなど、複合的な課題にワンストップで対応します。サポステや精神保健福祉センターとも連携し、地域の支援機関への橋渡しも行います。<strong>まずは市役所に「若者支援の窓口はありますか」と電話で聞いてみる</strong>のが入口です。",
+    conditions: ["概ね15〜39歳の若者とそのご家族(自治体により異なる)"],
+    combinableWith: ["地域若者サポートステーション", "ひきこもり地域支援センター", "発達障害者支援センター"],
+    notCombinableWith: [] },
+
+  { id: "hw-kobetsu", source: "ハローワーク", category: "hello_work", title: "ハローワーク 個別相談・担当者制",
+    summary: "ハローワークの個別担当者制(ナビゲーター)による継続的な就職相談。",
+    cost: "無料",
+    where: "各ハローワークの相談コーナー",
+    documents: "求職申込書、雇用保険の手続きをした方は雇用保険受給資格者証",
+    processingTime: "求職登録後すぐ予約可能",
+    difficulty: 2, legalBasis: "職業安定法",
+    aiExplanation: "ハローワークでは検索機を一人で使うだけでなく、<strong>担当者(ナビゲーター)が継続的につく個別相談</strong>を受けられます。職業相談員が一人ひとりの状況を踏まえて求人紹介・応募書類の添削・面接対策を行います。「就職氷河期世代」「子育て中」「シニア」など属性別の専門相談員が配置されているハローワークもあります。専門援助部門(障害のある方向け)とは別の窓口で、手帳がなくても利用できます。同じ担当者が継続して関わってくれるので、一人で就活が不安な方には心強い制度です。",
+    conditions: ["求職登録した方なら誰でも"],
+    combinableWith: ["雇用保険", "職業訓練", "就職支援セミナー"],
+    notCombinableWith: [] },
+
+  // === 新規追加 ===
+  { id: "muryo-teigaku", source: "民間", category: "medical", title: "無料低額診療事業",
+    summary: "経済的理由で必要な医療を受けられない方への医療費減免制度。",
+    cost: "全額免除〜一部減免(医療機関ごと基準あり)",
+    where: "実施医療機関(都道府県のリストで確認)",
+    documents: "収入証明、保険証、本人確認書類",
+    processingTime: "面談後即日〜数日",
+    difficulty: 4, legalBasis: "社会福祉法 第2条第3項",
+    aiExplanation: "保険証がなくても、お金がなくても、必要な医療を受けられるようにする民間医療機関の事業です。社会福祉法に基づく第二種社会福祉事業として実施されており、所得に応じて医療費が全額または一部免除されます。生活が苦しいときに「病院にかかれない」を防ぐ大切な制度ですが、対応している医療機関は限られているため、都道府県の福祉部署や全国の実施医療機関リストで探してください。",
+    conditions: ["生計困難であること", "実施医療機関での受診", "事前の相談・面談"],
+    combinableWith: ["自立支援医療", "生活保護"],
+    notCombinableWith: ["生活保護受給中は医療扶助が優先"] },
+
+  { id: "dv-soudan", source: "国", category: "emergency", title: "DV相談窓口(配偶者暴力相談支援センター/DV相談+)",
+    summary: "配偶者・パートナーからの暴力に悩む方への相談・保護・支援。",
+    cost: "無料", where: "都道府県の女性相談支援センター、DV相談+",
+    documents: "不要(身ひとつで相談可)",
+    processingTime: "即日〜緊急保護も可",
+    difficulty: 2, legalBasis: "DV防止法",
+    emergencyPhone: "0120-279-889",
+    aiExplanation: "身体的暴力だけでなく、精神的・経済的・性的暴力も相談対象です。一時保護(シェルター)、自立支援、子どもの保護も含めて支援します。「DV相談+(プラス)」は24時間電話・メール・SNSで相談可能。緊急時は#8008(全国共通)で最寄りの相談窓口につながります。一人で抱え込まずにまずは電話してください。",
+    conditions: ["配偶者・元配偶者・交際相手からの暴力に悩む方"],
+    combinableWith: ["生活保護", "住居確保給付金", "母子父子寡婦福祉資金"],
+    notCombinableWith: [] },
+
+  { id: "hattatsu-shien", source: "国", category: "consultation", title: "発達障害者支援センター",
+    summary: "発達障害のある方とその家族への総合的支援(相談・療育・就労・普及啓発)。",
+    cost: "無料", where: "都道府県・指定都市に設置",
+    documents: "不要(電話相談から)",
+    processingTime: "予約制(数週間待ちの場合あり)",
+    difficulty: 2, legalBasis: "発達障害者支援法",
+    aiExplanation: "ASD・ADHD・LDなど発達障害の診断有無を問わず、ご本人・ご家族・支援者が相談できる総合窓口です。診断のための医療機関紹介、発達特性に応じた就労相談、家族支援、地域の支援機関との連携を行います。診断を受けていなくても「もしかしたら…」という段階から相談できるのが大きな特徴です。各都道府県・指定都市に最低1箇所設置されています。",
+    conditions: ["発達障害が疑われる、または診断のある方とその家族"],
+    combinableWith: ["自立支援医療", "障害者手帳", "就労移行支援"],
+    notCombinableWith: [] },
+
+  { id: "yorisoi-hotline", source: "国", category: "emergency", title: "よりそいホットライン",
+    summary: "暮らしの困りごと・自殺念慮・性別違和・外国語相談など24時間無料電話相談。",
+    cost: "無料(通話料も無料)", where: "全国どこからでも電話",
+    documents: "不要", processingTime: "即日",
+    difficulty: 1, legalBasis: "社会的包摂サポートセンター事業",
+    emergencyPhone: "0120-279-338",
+    aiExplanation: "厚生労働省の補助事業として24時間365日対応している電話相談です。「死にたい」「孤独でつらい」「DV」「性別違和」「外国人相談」など、生きづらさに関する幅広い悩みに対応します。専門相談員が話を聴き、必要に応じて地域の支援につないでくれます。岩手・宮城・福島の方は「岩手・宮城・福島専用ダイヤル」もあります。一人で抱え込まないで、まず電話してください。",
+    conditions: ["生きづらさを抱えるすべての方"],
+    combinableWith: ["精神保健福祉センター", "いのちの電話"],
+    notCombinableWith: [] },
+
+  { id: "inochi-denwa", source: "民間", category: "emergency", title: "いのちの電話",
+    summary: "自殺予防のための無料電話相談(全国共通・各地ローカル番号も)。",
+    cost: "無料", where: "全国共通ダイヤル",
+    documents: "不要", processingTime: "即日",
+    difficulty: 1, legalBasis: "民間NPO等",
+    emergencyPhone: "0570-783-556",
+    aiExplanation: "「死にたい」「もう生きていけない」と感じたとき、匿名で話を聴いてくれる民間の電話相談です。日本いのちの電話連盟が運営する全国共通ナビダイヤルのほか、各都道府県にローカル番号があります。毎月10日は「自殺予防いのちの電話」として無料で繋がりやすくなります。「電話するのがしんどい」場合は『よりそいホットライン』も検討してください。",
+    conditions: ["自殺念慮や心の苦しみを抱える方"],
+    combinableWith: ["よりそいホットライン", "精神保健福祉センター"],
+    notCombinableWith: [] },
+
+  { id: "food-bank", source: "民間", category: "food", title: "フードバンク・地域食堂",
+    summary: "食料支援と食事の場の提供(NPO・社協・地域団体)。",
+    cost: "無料〜低額(子ども食堂は無料の場合多い)",
+    where: "各地のフードバンク団体、子ども食堂、社協",
+    documents: "団体により異なる(身分証のみ等)",
+    processingTime: "即日〜",
+    difficulty: 1, legalBasis: "民間活動",
+    aiExplanation: "フードバンクは企業や個人から寄贈された食品を、生活困窮の方や福祉施設に無償で届ける活動です。地域食堂・子ども食堂は、誰でも無料または低額で食事できる場所で、孤食解消や交流の場にもなっています。社会福祉協議会(社協)や市区町村に問い合わせると地域の窓口を教えてもらえます。「今日食べるものがない」という緊急時、まず社協に電話してみてください。",
+    conditions: ["団体ごとに基準あり(生活困窮・子育て世帯等)"],
+    combinableWith: ["生活保護", "住居確保給付金", "生活福祉資金"],
+    notCombinableWith: [] },
+];
+
+// ============================================================
+// 困りごと→カテゴリのマッピング
+// ============================================================
+const CONCERN_MAP = {
+  money: ["money", "syakyo"],
+  medical: ["medical"],
+  mental: ["medical", "money", "day_activity", "consultation"],
+  money_manage: ["syakyo", "legal", "consultation"],
+  daily: ["home_care", "training", "consultation"],
+  work: ["employment", "hello_work", "money"],
+  transport: ["transport", "home_care"],
+  housing: ["housing", "syakyo", "money"],
+  daytime: ["day_activity", "training"],
+  legal: ["legal", "syakyo", "consultation"],
+  food: ["food", "syakyo"],
+  violence: ["emergency", "legal", "housing"],
+  developmental: ["consultation"],
+  crisis: ["emergency", "medical"],
+  unknown: ["consultation", "syakyo", "hello_work"],
+};
+
+function filterByConcerns(ids) {
+  if (ids.length === 0) return PROGRAMS;
+  const cats = new Set();
+  ids.forEach(id => (CONCERN_MAP[id] || []).forEach(c => cats.add(c)));
+  return PROGRAMS.filter(p => cats.has(p.category));
+}
+
+// ============================================================
+// ルート
+// ============================================================
+function App() {
+  const [screen, setScreen] = useState("home");
+  const [prevStack, setPrevStack] = useState([]);
+  const [profile, setProfile] = useState({
+    zip: "", dob: "", household: "", tax: "",
+    handbookType: "", handbookGrade: "",
+    supportLevel: "", work: "", insurance: "", disease: "",
+  });
+  const [selected, setSelected] = useState([]);
+  const [results, setResults] = useState([]);
+  const [detail, setDetail] = useState(null);
+  const [memos, setMemos] = useState([]);
+  const [bookmarks, setBookmarks] = useState([]);
+  const [consultations, setConsultations] = useState([]);
+  const [reminders, setReminders] = useState([]);
+
+  const openTool = (x) => { setPrevStack(s => [...s, screen]); setScreen(x); };
+  const closeTool = () => {
+    setPrevStack(s => {
+      const n = [...s];
+      const back = n.pop() || "home";
+      setScreen(back);
+      return n;
+    });
+  };
+  const openNote = () => window.open("https://note.com/ningente_iinaaa", "_blank", "noopener,noreferrer");
+  const runSearch = () => {
+    setScreen("loading");
+    setTimeout(() => {
+      setResults(filterByConcerns(selected));
+      setScreen("results");
+    }, 1600);
+  };
+  const isBookmarked = (id) => bookmarks.some(b => b.itemId === id);
+  const toggleBookmark = (item) => {
+    if (isBookmarked(item.id)) {
+      const bm = bookmarks.find(b => b.itemId === item.id);
+      setBookmarks(bs => bs.filter(b => b.itemId !== item.id));
+      if (bm) setReminders(rs => rs.filter(r => r.bookmarkId !== bm.id));
+    } else {
+      setBookmarks(bs => [{
+        id: Date.now(), itemId: item.id,
+        title: item.title, source: item.source, item,
+        note: "", status: "idea",
+        statusHistory: [{ status: "idea", at: new Date().toISOString() }],
+        addedAt: new Date().toISOString(),
+      }, ...bs]);
+    }
+  };
+  const openDetailFromBookmark = (item) => {
+    setDetail(item);
+    setPrevStack(s => [...s, "memo"]);
+    setScreen("detail");
+  };
+
+  const bookmarkCount = bookmarks.length;
+  const upcomingReminders = reminders
+    .filter(r => { const d = daysUntil(r.date); return d !== null && d >= 0 && d <= 7; })
+    .sort((a, b) => new Date(`${a.date}T${a.time || "09:00"}`) - new Date(`${b.date}T${b.time || "09:00"}`));
+  const reminderCount = upcomingReminders.length;
+
+  // 直近の記録・メモ(ホーム表示用)
+  const recentConsultations = [...consultations].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 1);
+  const recentMemos = [...memos].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 1);
+
+  return (
+    <div style={{
+      minHeight: "100vh", width: "100%",
+      padding: 20, boxSizing: "border-box",
+      background: "radial-gradient(ellipse at top, #D5EBF8 0%, #A8D0E8 100%)",
+      display: "flex", alignItems: "flex-start", justifyContent: "center",
+      fontFamily: "'Hiragino Maru Gothic ProN', 'Hiragino Sans', system-ui, sans-serif",
+    }}>
+      {screen === "home" && (
+        <Home onSearch={() => setScreen("concern")}
+          onOpenNote={openNote}
+          onOpenMemo={() => openTool("memo")}
+          onOpenProfile={() => openTool("profile")}
+          bookmarkCount={bookmarkCount} reminderCount={reminderCount}
+          upcomingReminders={upcomingReminders}
+          recentConsultations={recentConsultations}
+          recentMemos={recentMemos} />
+      )}
+      {screen === "concern" && (
+        <Concern selected={selected} setSelected={setSelected}
+          onProceed={runSearch}
+          onBack={() => setScreen("home")}
+          onOpenMemo={() => openTool("memo")}
+          onOpenProfile={() => openTool("profile")}
+          bookmarkCount={bookmarkCount} reminderCount={reminderCount} />
+      )}
+      {screen === "profile" && (
+        <Profile profile={profile} setProfile={setProfile}
+          onBack={closeTool} onSave={closeTool}
+          onOpenMemo={() => openTool("memo")}
+          bookmarkCount={bookmarkCount} reminderCount={reminderCount} />
+      )}
+      {screen === "memo" && (
+        <MemoTabs
+          memos={memos} setMemos={setMemos}
+          bookmarks={bookmarks} setBookmarks={setBookmarks}
+          consultations={consultations} setConsultations={setConsultations}
+          reminders={reminders} setReminders={setReminders}
+          profile={profile}
+          onBack={closeTool}
+          onOpenProfile={() => openTool("profile")}
+          onOpenDetail={openDetailFromBookmark} />
+      )}
+      {screen === "loading" && <Loading />}
+      {screen === "results" && (
+        <Results results={results} bookmarks={bookmarks}
+          onBack={() => setScreen("concern")}
+          onDetail={(r) => { setDetail(r); setScreen("detail"); }}
+          onOpenMemo={() => openTool("memo")}
+          onOpenProfile={() => openTool("profile")}
+          bookmarkCount={bookmarkCount} reminderCount={reminderCount} />
+      )}
+      {screen === "detail" && detail && (
+        <Detail item={detail} profileZip={profile.zip}
+          onBack={() => {
+            if (prevStack.length > 0 && prevStack[prevStack.length - 1] === "memo") closeTool();
+            else setScreen("results");
+          }}
+          onOpenMemo={() => openTool("memo")}
+          onOpenProfile={() => openTool("profile")}
+          bookmarkCount={bookmarkCount} reminderCount={reminderCount}
+          isBookmarked={isBookmarked(detail.id)}
+          onToggleBookmark={toggleBookmark} />
+      )}
+    </div>
+  );
+}
+
+
+// マウント
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+</script>
+
+</body>
+</html>
